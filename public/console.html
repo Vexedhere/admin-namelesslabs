@@ -73,7 +73,7 @@ function App(){
  };
  const refresh=async()=>{
   if(!token)return;setLoading(true);setError("");
-  try{const out=await call({action:"overview"});setData({users:out.users||[],visitors:out.visitors||[],payments:out.payments||[],announcements:out.announcements||[],audits:[],staff:out.staff||[{username:"Chethan",role:"OWNER"},{username:"Vijay",role:"FOUNDER"},{username:"Kedar",role:"CMO"},{username:"ITAdmin",role:"IT_ADMIN"}]});setUsername(out.username||username);setRole(out.role||role);}
+  try{const out=await call({action:"overview"});setData({users:out.users||[],visitors:out.visitors||[],payments:out.payments||[],announcements:out.announcements||[],audits:[],staff:out.staff||[{username:"Chethan",role:"OWNER"},{username:"Vijay",role:"FOUNDER"},{username:"Kedar",role:"CMO"},{username:"ITAdmin",role:"IT_ADMIN"},{username:"Shoaib",role:"DEVELOPER"}]});setUsername(out.username||username);setRole(out.role||role);}
   catch(e){setError(e.message);if(/session expired|session required|disabled/i.test(e.message))logout(false);}
   finally{setLoading(false);}
  };
