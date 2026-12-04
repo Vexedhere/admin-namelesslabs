@@ -15,6 +15,9 @@ export default function Home() {
   const [ready,setReady]=useState(false);
   const [forgot,setForgot]=useState(false);
   const [timeGreeting,setTimeGreeting]=useState("Welcome back");
+  const rotatingLines=["Your command starts here.","One console. Total clarity.","Every signal, in one place.","Built for the people behind it.","Stay ahead of every detail.","The control room is yours."];
+  const [lineIndex,setLineIndex]=useState(0);
+  useEffect(()=>{const timer=window.setInterval(()=>setLineIndex(i=>(i+1)%rotatingLines.length),5000);return()=>window.clearInterval(timer);},[]);
   useEffect(()=>{
     const h=new Date().getHours();
     setTimeGreeting(h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Working late?");
@@ -36,11 +39,11 @@ export default function Home() {
   }
   if(ready)return <iframe title="Nameless Labs Admin Console" className="console-frame" src="/console.html"/>;
   return <main className="login-shell">
-    <Lightfall colors={["#ffffff","#a78bfa","#c4b5fd"]} backgroundColor="#7c3aed" speed={0.24} streakCount={7} streakWidth={0.75} streakLength={1.15} twinkle={0.28} backgroundGlow={0.16} headGlow={0.5} bloom={0.3} mouseInteraction holdToWarp={false} intro mixBlendMode="screen" dpr={1} style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}/>
+    <Lightfall colors={["#ffffff","#a78bfa","#c4b5fd","#7dd3fc"]} backgroundColor="#7c3aed" speed={1.45} streakCount={12} streakWidth={0.95} streakLength={1.35} twinkle={0.42} backgroundGlow={0.22} headGlow={0.72} bloom={0.42} mouseInteraction holdToWarp={false} intro mixBlendMode="screen" dpr={1.25} style={{ position: "fixed", inset: 0, width: "100vw", height: "100svh", zIndex: 0, pointerEvents: "none" }}/>
     <section className="login-copy">
       <div className="brandline"><div className="brand-mark">N</div><div><div className="brand-name">NAMELESS LABS</div><div className="brand-sub">PRIVATE OPERATIONS</div></div></div>
       <div className="eyebrow">ADMINISTRATOR ACCESS · V1.2</div>
-      <h1 className="hero-title">{timeGreeting}.<br/>Your command<br/><span>starts here.</span></h1>
+      <h1 className="hero-title" key={lineIndex} aria-live="polite">{timeGreeting}.<br/><span className="rotating-line">{rotatingLines[lineIndex]}</span></h1>
       <p className="hero-desc">One secure space to oversee the platform, manage access, and keep everything moving.</p>
     </section>
     <section className="login-side">
