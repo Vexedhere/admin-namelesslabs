@@ -36,7 +36,7 @@ export default function Home() {
   }
   if(ready)return <iframe title="Nameless Labs Admin Console" className="console-frame" src="/console.html"/>;
   return <main className="login-shell">
-    <Lightfall colors={["#ffffff","#a78bfa","#c4b5fd"]} backgroundColor="#7c3aed" speed={0.24} streakCount={7} streakWidth={0.75} streakLength={1.15} twinkle={0.28} backgroundGlow={0.16} headGlow={0.5} bloom={0.3} mouseInteraction holdToWarp={false} intro/>
+    <Lightfall colors={["#ffffff","#a78bfa","#c4b5fd"]} backgroundColor="#7c3aed" speed={0.24} streakCount={7} streakWidth={0.75} streakLength={1.15} twinkle={0.28} backgroundGlow={0.16} headGlow={0.5} bloom={0.3} mouseInteraction holdToWarp={false} intro mixBlendMode="screen" dpr={1} style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "none" }}/>
     <section className="login-copy">
       <div className="brandline"><div className="brand-mark">N</div><div><div className="brand-name">NAMELESS LABS</div><div className="brand-sub">PRIVATE OPERATIONS</div></div></div>
       <div className="eyebrow">ADMINISTRATOR ACCESS · V1.2</div>
