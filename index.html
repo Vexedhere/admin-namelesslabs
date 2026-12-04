@@ -1,1460 +1,385 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
   <title>Nameless Labs — Admin Console</title>
-
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ["Inter", "ui-sans-serif", "system-ui"]
-          }
-        }
-      }
-    };
-  </script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, sans-serif; background: #08090d; }
-    .glass { background: rgba(18,19,27,.84); backdrop-filter: blur(18px); }
-    .panel { background: #11131b; border: 1px solid rgba(255,255,255,.075); }
-    .muted { color: #85899b; }
-    .accent { color: #a78bfa; }
-    .accent-bg { background: #8b5cf6; }
-    .nav-active { background: rgba(139,92,246,.14); color: #c4b5fd; border: 1px solid rgba(139,92,246,.22); }
-    .field {
-      width: 100%; background: #0b0d14; color: #f4f4f5;
-      border: 1px solid #292c39; border-radius: 10px;
-      padding: 11px 13px; outline: none; transition: .2s;
-    }
-    .field:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.12); }
-    .btn {
-      border-radius: 10px; padding: 10px 14px; font-size: 13px;
-      font-weight: 600; transition: .2s; cursor: pointer;
-    }
-    .btn-primary { background: #8b5cf6; color: white; }
-    .btn-primary:hover { background: #7c3aed; transform: translateY(-1px); }
-    .btn-secondary { background: #202331; color: #e4e4e7; border: 1px solid #303342; }
-    .btn-secondary:hover { background: #2b2e3d; }
-    .btn-danger { background: rgba(239,68,68,.13); color: #fca5a5; border: 1px solid rgba(239,68,68,.2); }
-    .card { background: #11131b; border: 1px solid rgba(255,255,255,.075); border-radius: 15px; }
-    .fade { animation: fade .25s ease both; }
-    @keyframes fade { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-    .shake { animation: shake .35s ease; }
-    @keyframes shake {
-      0%,100% { transform: translateX(0); }
-      20%,60% { transform: translateX(-6px); }
-      40%,80% { transform: translateX(6px); }
-    }
-    .pulse-dot { animation: pulse 2s infinite; }
-    @keyframes pulse { 50% { opacity: .35; transform: scale(.85); } }
-    .scrollbar::-webkit-scrollbar { width: 5px; }
-    .scrollbar::-webkit-scrollbar-thumb { background: #303342; border-radius: 8px; }
-    .light body { background: #f4f5f9; color: #18181b; }
-    .light .panel, .light .card { background: white; border-color: #e5e7eb; }
-    .light .field { background: #f8fafc; color: #18181b; border-color: #d1d5db; }
-    .light .btn-secondary { background: #f1f2f6; color: #27272a; border-color: #e4e4e7; }
-    .light .text-white { color: #18181b !important; }
-    .light .text-zinc-300 { color: #52525b !important; }
-    .light .text-zinc-400 { color: #71717a !important; }
-    .light .text-zinc-500 { color: #71717a !important; }
-    .light .bg-\[\#08090d\] { background: #f4f5f9 !important; }
-    .light .bg-\[\#0b0d14\] { background: #f8fafc !important; }
-    .light .border-white\/5, .light .border-white\/10 { border-color: #e5e7eb !important; }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-    }
+    :root{color-scheme:dark;--bg:#09090b;--line:rgba(255,255,255,.075);--muted:#85858f;--text:#f4f4f5}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,rgba(124,58,237,.14),transparent 36%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+    h1,h2,h3,.brand{font-family:'Space Grotesk',sans-serif}
+    .panel{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:17px}
+    .navbtn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:11px;color:#a1a1aa;text-align:left;transition:.2s}
+    .navbtn:hover{background:rgba(255,255,255,.05);color:#fff;transform:translateX(2px)}
+    .navbtn.active{background:rgba(167,139,250,.13);color:#ddd2ff;border:1px solid rgba(167,139,250,.18)}
+    .btn{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:10px;padding:9px 13px;transition:.2s}
+    .btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);transform:translateY(-1px)}
+    .primary{background:#8b5cf6;border-color:#8b5cf6;color:white}
+    .field{background:#0b0b0e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:white;outline:none;width:100%}
+    .field:focus{border-color:rgba(167,139,250,.65);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+    .muted{color:var(--muted)}.tag{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+    .fade{animation:fade .35s ease both}.rise{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+    @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+    .bar{height:6px;border-radius:20px;background:#27272a;overflow:hidden}.bar>span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+    th{text-align:left;color:#777783;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:13px 15px;border-bottom:1px solid var(--line)}
+    td{padding:14px 15px;border-bottom:1px solid rgba(255,255,255,.045);font-size:13px}
+    tr:hover td{background:rgba(255,255,255,.018)}
+    .avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#29213e,#17131f);border:1px solid rgba(167,139,250,.22);color:#d8c9ff;font-weight:700}
+    .toast{animation:rise .25s ease both}
+    @media(max-width:850px){.sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;transform:translateX(-105%);transition:.25s}.sidebar.open{transform:translateX(0)}.mainpad{padding:18px!important}.hide-mobile{display:none}.mobiletop{display:flex!important}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo}=React;
 
-<body class="text-white">
-  <div id="root"></div>
+/*
+  SETUP:
+  1) Set SUPABASE_URL and SUPABASE_ANON_KEY below.
+  2) Deploy a secure Supabase Edge Function at ADMIN_API_BASE.
+  3) The function must validate the signed-in user's admin role server-side.
+  4) Never put a Supabase service-role key in this HTML file.
+*/
+const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const ADMIN_API_BASE = SUPABASE_URL + "/functions/v1/admin-console";
+const configured = !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+const supabase = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 
-  <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+const nav = [
+  ["Overview","◫"],["Staff & Access","♙"],["Task Center","▤"],
+  ["Moderation","⌁"],["Announcements","◉"],["Audit Logs","≡"],["Settings","⚙"]
+];
+const initials = s => (s||"?").split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
+const dateFmt = v => v ? new Date(v).toLocaleString() : "—";
 
-    // --------------------------------------------------
-    // CONFIGURATION
-    // --------------------------------------------------
+function App(){
+  const [page,setPage]=useState("Overview"),[session,setSession]=useState(null);
+  const [users,setUsers]=useState([]),[staff,setStaff]=useState([]),[tasks,setTasks]=useState([]);
+  const [logs,setLogs]=useState([]),[announcements,setAnnouncements]=useState([]),[stats,setStats]=useState(null);
+  const [loading,setLoading]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState("");
+  const [query,setQuery]=useState(""),[filter,setFilter]=useState("All"),[selected,setSelected]=useState(null);
+  const [modal,setModal]=useState(""),[reason,setReason]=useState(""),[duration,setDuration]=useState("24 hours");
+  const [loginEmail,setLoginEmail]=useState(""),[loginPass,setLoginPass]=useState("");
+  const [mobileOpen,setMobileOpen]=useState(false);
 
-    const SEED_HASHES = {
-      Chethan: "5853a5829ebf3a0eb21f5383edf28928cb78f67796fddce30b31e70b4dd451f1",
-      Shoaib: "13d7173c7be114cf9e1b2e7bd728fbc395618e2610e330bfd7ae3cf8913c6bed",
-      Itadmin: "c2bbcef8bf1d63510af336f2ef52e647a621ea3f9c7b8921cbb2ed4052e5fe8d"
-    };
+  const notify=(msg)=>{setToast(msg);setTimeout(()=>setToast(""),3000)};
+  const api=async(path,options={})=>{
+    if(!session?.access_token) throw new Error("Please sign in again.");
+    const r=await fetch(`${ADMIN_API_BASE}/${path}`,{...options,headers:{
+      "Content-Type":"application/json","Authorization":`Bearer ${session.access_token}`,
+      ...(options.headers||{})
+    }});
+    const body=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(body.error||`Request failed (${r.status})`);
+    return body;
+  };
+  const load=async()=>{
+    if(!session)return;
+    setLoading(true);setError("");
+    try{
+      const [u,s,t,l,a,o]=await Promise.all([
+        api("users"),api("staff"),api("tasks"),api("audit-logs"),api("announcements"),api("overview")
+      ]);
+      setUsers(u.users||[]);setStaff(s.staff||[]);setTasks(t.tasks||[]);
+      setLogs(l.logs||[]);setAnnouncements(a.announcements||[]);setStats(o);
+    }catch(e){setError(e.message);}
+    finally{setLoading(false);}
+  };
+  useEffect(()=>{
+    if(!supabase)return;
+    supabase.auth.getSession().then(({data})=>setSession(data.session));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>setSession(s));
+    return()=>subscription.unsubscribe();
+  },[]);
+  useEffect(()=>{if(session)load();},[session]);
 
-    const STAFF_SEED = [
-      { username: "Chethan", name: "Chethan", role: "FOUNDER", hash: SEED_HASHES.Chethan, forceChange: false, active: true },
-      { username: "Shoaib", name: "Shoaib", role: "CEO", hash: SEED_HASHES.Shoaib, forceChange: false, active: true },
-      { username: "Itadmin", name: "IT Admin", role: "IT_ADMIN", hash: SEED_HASHES.Itadmin, forceChange: false, active: true }
-    ];
+  const filteredUsers=useMemo(()=>users.filter(u=>{
+    const hay=[u.full_name,u.username,u.email,u.id].filter(Boolean).join(" ").toLowerCase();
+    const matches=hay.includes(query.toLowerCase());
+    const status=(u.status||"active").toLowerCase();
+    return matches&&(filter==="All"||status===filter.toLowerCase());
+  }),[users,query,filter]);
 
-    const PERMISSIONS = {
-      FOUNDER: ["overview","staff","tasks","moderation","audit","settings","broadcasts"],
-      CEO: ["overview","staff","tasks","moderation","audit","broadcasts"],
-      IT_ADMIN: ["overview","tasks","moderation","audit"]
-    };
+  const signIn=async e=>{
+    e.preventDefault();
+    if(!supabase){setError("Add your Supabase URL and anon key in the setup section first.");return;}
+    setLoading(true);setError("");
+    const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password:loginPass});
+    if(error)setError(error.message);
+    setLoading(false);
+  };
+  const signOut=async()=>{await supabase?.auth.signOut();setSession(null);setUsers([]);};
+  const act=async(action)=>{
+    if(!selected)return;
+    try{
+      await api(`users/${encodeURIComponent(selected.id)}/${action}`,{
+        method:"POST",body:JSON.stringify({reason,duration})
+      });
+      notify(`User ${action.replace("-"," ")} successful`);
+      setModal("");setSelected(null);setReason("");await load();
+    }catch(e){setError(e.message);}
+  };
+  const changeTask=async(task,status)=>{
+    try{
+      await api(`tasks/${task.id}`,{method:"PATCH",body:JSON.stringify({status})});
+      await load();notify("Task updated");
+    }catch(e){setError(e.message);}
+  };
+  const createAnnouncement=async()=>{
+    const title=prompt("Announcement title");if(!title)return;
+    const message=prompt("Announcement message");if(!message)return;
+    try{
+      await api("announcements",{method:"POST",body:JSON.stringify({title,message})});
+      await load();notify("Announcement published");
+    }catch(e){setError(e.message);}
+  };
+  const exportUsers=()=>{
+    const blob=new Blob([JSON.stringify(users,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="nameless-users-export.json";a.click();URL.revokeObjectURL(a.href);
+  };
 
-    const NAV = [
-      { id: "overview", label: "Overview", icon: "◫" },
-      { id: "staff", label: "Staff & Access", icon: "♙" },
-      { id: "tasks", label: "Task Center", icon: "▤" },
-      { id: "moderation", label: "Moderation", icon: "⌁" },
-      { id: "broadcasts", label: "Announcements", icon: "◉" },
-      { id: "audit", label: "Audit Logs", icon: "≡" },
-      { id: "settings", label: "Settings", icon: "⚙" }
-    ];
+  if(!configured)return <SetupScreen />;
+  if(!session)return <div className="min-h-screen grid place-items-center p-5">
+    <div className="panel p-8 w-full max-w-md rise">
+      <div className="flex items-center gap-3 mb-8"><div className="avatar">N</div><div>
+        <div className="brand font-bold tracking-wide">NAMELESS LABS</div>
+        <div className="text-xs muted">ADMIN CONSOLE · SECURE ACCESS</div>
+      </div></div>
+      <div className="text-2xl font-semibold mb-2">Welcome back.</div>
+      <p className="muted text-sm mb-6">Sign in with your authorized administrator account.</p>
+      <form onSubmit={signIn} className="space-y-3">
+        <input className="field" type="email" required placeholder="Admin email" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/>
+        <input className="field" type="password" required placeholder="Password" value={loginPass} onChange={e=>setLoginPass(e.target.value)}/>
+        <button className="btn primary w-full py-3" disabled={loading}>{loading?"Signing in…":"Sign in securely →"}</button>
+      </form>
+      {error&&<p className="text-rose-300 text-sm mt-4">{error}</p>}
+      <p className="muted text-xs mt-6">Access is verified by Supabase Auth and the admin API.</p>
+    </div>
+  </div>;
 
-    const STORE = {
-      staff: "nl_admin_staff_v1",
-      visitors: "nl_admin_visitors_v1",
-      tasks: "nl_admin_tasks_v1",
-      logs: "nl_admin_logs_v1",
-      broadcasts: "nl_admin_broadcasts_v1",
-      moderation: "nl_admin_moderation_v1",
-      settings: "nl_admin_settings_v1"
-    };
+  return <div className="min-h-screen flex">
+    {mobileOpen&&<div className="fixed inset-0 bg-black/60 z-20 md:hidden" onClick={()=>setMobileOpen(false)}></div>}
+    <aside className={`sidebar w-64 shrink-0 border-r border-white/[.07] bg-[#0b0b0e]/95 p-5 flex flex-col ${mobileOpen?"open":""}`}>
+      <div className="flex items-center gap-3 px-1 mb-9"><div className="avatar text-lg">N</div><div>
+        <div className="brand font-bold tracking-wide text-sm">NAMELESS LABS</div>
+        <div className="text-[10px] muted tracking-[.18em]">ADMIN CONSOLE</div>
+      </div></div>
+      <div className="text-[10px] muted tracking-[.2em] px-3 mb-3">WORKSPACE</div>
+      <nav className="space-y-1">{nav.map(([n,ic])=><button key={n} onClick={()=>{setPage(n);setMobileOpen(false)}} className={`navbtn ${page===n?"active":""}`}>
+        <span className="text-lg w-5 text-center">{ic}</span><span className="text-sm">{n}</span>
+        {n==="Task Center"&&tasks.filter(t=>t.status!=="Done").length>0&&<span className="ml-auto text-[10px] bg-violet-400/15 text-violet-200 px-2 py-0.5 rounded-full">{tasks.filter(t=>t.status!=="Done").length}</span>}
+      </button>)}</nav>
+      <div className="mt-auto panel p-3"><div className="flex items-center gap-2">
+        <div className="avatar">{initials(session.user.email)}</div><div className="min-w-0">
+          <div className="text-sm font-semibold truncate">{session.user.email.split("@")[0]}</div>
+          <div className="text-[10px] text-violet-300">ADMIN</div>
+        </div></div><button className="text-xs muted mt-3 hover:text-white" onClick={signOut}>↗ Sign out</button>
+      </div>
+      <div className="text-[10px] muted mt-4 px-2">Nameless Labs · V1.1</div>
+    </aside>
 
-    const getStore = (key, fallback) => {
-      try {
-        const value = localStorage.getItem(key);
-        return value ? JSON.parse(value) : fallback;
-      } catch {
-        return fallback;
-      }
-    };
-
-    const setStore = (key, value) => {
-      localStorage.setItem(key, JSON.stringify(value));
-    };
-
-    const makeId = () => Math.random().toString(36).slice(2, 10);
-
-    async function sha256(value) {
-      const bytes = new TextEncoder().encode(value);
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      return [...new Uint8Array(digest)]
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    function seedVisitors() {
-      const names = [
-        "Alex Morgan","Jordan Lee","Taylor Smith","Morgan Reed","Jamie Park",
-        "Casey Brown","Riley James","Avery Wilson","Cameron Davis","Skyler White",
-        "Drew Martin","Robin Clark","Sam Walker","Charlie Hall","Elliot Young",
-        "Harper King","Logan Scott","Quinn Green","Blake Adams","Parker Hill",
-        "Reese Baker","Rowan Carter","Emerson Gray","Finley Brooks","Dakota Price",
-        "Kendall Ward","Payton Bell","Sage Cooper","River Evans","Phoenix Ross",
-        "Arden Murphy","Remy Cook","Lennon Bailey","Micah Kelly","Shiloh Rivera",
-        "Noah Bennett","Mila Turner","Aiden Collins","Zoe Edwards","Lucas Stewart",
-        "Ivy Morris","Ethan Rogers","Luna Peterson","Mason Gray","Aria Hughes",
-        "Leo Flores","Nora Powell","Ezra Long","Maya Patterson","Owen Hughes"
-      ];
-
-      return names.map((name, index) => ({
-        id: "visitor_" + index,
-        name,
-        email: name.toLowerCase().replace(" ", ".") + "@example.com",
-        status: index % 13 === 0 ? "Flagged" : index % 7 === 0 ? "Restricted" : "Active",
-        joined: new Date(Date.now() - index * 3600000 * 7).toISOString(),
-        plan: ["Free","Base","Plus","Pro"][index % 4],
-        activity: Math.floor(Math.random() * 90) + 1
-      }));
-    }
-
-    function initialTasks() {
-      return [
-        { id: makeId(), title: "Review platform health", description: "Check the latest system status and logs.", assignee: "Chethan", priority: "High", status: "In Progress", created: new Date().toISOString() },
-        { id: makeId(), title: "Verify announcement delivery", description: "Check the admin announcement workflow.", assignee: "Shoaib", priority: "Medium", status: "Todo", created: new Date().toISOString() },
-        { id: makeId(), title: "Review moderation queue", description: "Review flagged demo accounts.", assignee: "Itadmin", priority: "Low", status: "Todo", created: new Date().toISOString() }
-      ];
-    }
-
-    function initialize() {
-      if (!localStorage.getItem(STORE.staff)) setStore(STORE.staff, STAFF_SEED);
-      if (!localStorage.getItem(STORE.visitors)) setStore(STORE.visitors, seedVisitors());
-      if (!localStorage.getItem(STORE.tasks)) setStore(STORE.tasks, initialTasks());
-      if (!localStorage.getItem(STORE.logs)) setStore(STORE.logs, []);
-      if (!localStorage.getItem(STORE.broadcasts)) setStore(STORE.broadcasts, []);
-      if (!localStorage.getItem(STORE.moderation)) setStore(STORE.moderation, []);
-      if (!localStorage.getItem(STORE.settings)) setStore(STORE.settings, { theme: "dark", sessionMinutes: 30 });
-    }
-
-    initialize();
-
-    // --------------------------------------------------
-    // SMALL COMPONENTS
-    // --------------------------------------------------
-
-    function Icon({ children }) {
-      return <span className="inline-flex w-5 justify-center text-base">{children}</span>;
-    }
-
-    function Badge({ children, color = "purple" }) {
-      const colors = {
-        purple: "bg-violet-500/15 text-violet-300 border-violet-500/20",
-        green: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
-        red: "bg-red-500/10 text-red-300 border-red-500/20",
-        yellow: "bg-amber-500/10 text-amber-300 border-amber-500/20",
-        gray: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20",
-        blue: "bg-blue-500/10 text-blue-300 border-blue-500/20"
-      };
-      return <span className={"inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border " + colors[color]}>{children}</span>;
-    }
-
-    function StatCard({ label, value, change, icon }) {
-      return (
-        <div className="card p-5 fade">
-          <div className="flex justify-between items-center">
-            <span className="text-sm text-zinc-400">{label}</span>
-            <span className="text-xl accent">{icon}</span>
-          </div>
-          <div className="text-3xl font-bold mt-4 tracking-tight">{value}</div>
-          <div className="text-xs text-emerald-400 mt-2">{change}</div>
+    <main className="flex-1 min-w-0 mainpad p-8">
+      <header className="flex items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-3">
+          <button className="btn mobiletop hidden" onClick={()=>setMobileOpen(true)}>☰</button>
+          <div><div className="text-xs muted mb-1">Nameless Labs / {page}</div><h1 className="text-2xl font-semibold">{page}</h1></div>
         </div>
-      );
-    }
-
-    function Modal({ title, children, onClose, wide = false }) {
-      return (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={"panel rounded-2xl w-full " + (wide ? "max-w-2xl" : "max-w-md") + " p-6 fade max-h-[90vh] overflow-y-auto scrollbar"}>
-            <div className="flex justify-between items-center mb-5">
-              <h3 className="font-bold text-lg">{title}</h3>
-              <button onClick={onClose} className="text-zinc-400 hover:text-white text-xl">×</button>
-            </div>
-            {children}
-          </div>
+        <div className="flex items-center gap-2">
+          <div className="hide-mobile relative"><input className="field !w-56 !py-2 text-sm" placeholder="⌘ K  Search" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+          <button className="btn" title="Refresh data" onClick={load}>↻</button>
+          <div className="avatar">{initials(session.user.email)}</div>
         </div>
-      );
-    }
+      </header>
 
-    function Empty({ text }) {
-      return <div className="text-center py-12 text-zinc-500 text-sm">{text}</div>;
-    }
+      {error&&<div className="panel border-rose-400/20 bg-rose-500/5 p-3 mb-5 text-sm text-rose-200 flex justify-between gap-3">
+        <span>{error}</span><button onClick={()=>setError("")}>✕</button>
+      </div>}
+      {loading&&<div className="h-1 bar mb-5"><span style={{width:"70%"}}></span></div>}
 
-    // --------------------------------------------------
-    // LOGIN SCREEN
-    // --------------------------------------------------
-
-    function Login({ onLogin }) {
-      const [username, setUsername] = useState("");
-      const [password, setPassword] = useState("");
-      const [show, setShow] = useState(false);
-      const [error, setError] = useState("");
-      const [busy, setBusy] = useState(false);
-      const [lockedUntil, setLockedUntil] = useState(0);
-      const [attempts, setAttempts] = useState(0);
-      const [shake, setShake] = useState(false);
-
-      useEffect(() => {
-        const lock = Number(localStorage.getItem("nl_lock_until") || 0);
-        setLockedUntil(lock);
-      }, []);
-
-      const locked = Date.now() < lockedUntil;
-
-      async function submit(e) {
-        e.preventDefault();
-        if (locked || busy) return;
-
-        setBusy(true);
-        setError("");
-
-        try {
-          const staff = getStore(STORE.staff, STAFF_SEED);
-          const account = staff.find(s => s.username.toLowerCase() === username.trim().toLowerCase());
-
-          if (!account || !account.active) throw new Error("Invalid username or password.");
-
-          const hash = await sha256(password);
-          if (hash !== account.hash) throw new Error("Invalid username or password.");
-
-          localStorage.removeItem("nl_login_attempts");
-          localStorage.removeItem("nl_lock_until");
-          onLogin(account);
-        } catch (err) {
-          const next = attempts + 1;
-          setAttempts(next);
-          setShake(true);
-          setTimeout(() => setShake(false), 400);
-
-          if (next >= 5) {
-            const until = Date.now() + 5 * 60 * 1000;
-            localStorage.setItem("nl_lock_until", String(until));
-            setLockedUntil(until);
-            setError("Too many failed attempts. Try again in five minutes.");
-          } else {
-            setError(err.message || "Login failed.");
-          }
-        } finally {
-          setBusy(false);
-        }
-      }
-
-      return (
-        <div className="min-h-screen flex items-center justify-center px-5 relative overflow-hidden">
-          <div className="absolute w-96 h-96 bg-violet-700/10 blur-[120px] rounded-full -top-20 -left-20"></div>
-          <div className="absolute w-96 h-96 bg-blue-600/10 blur-[120px] rounded-full bottom-0 right-0"></div>
-
-          <div className={"panel w-full max-w-md rounded-3xl p-8 relative " + (shake ? "shake" : "")}>
-            <div className="flex items-center gap-3 mb-10">
-              <div className="w-11 h-11 rounded-xl bg-violet-600 flex items-center justify-center font-black text-xl">N</div>
-              <div>
-                <div className="font-bold tracking-tight">NAMELESS LABS</div>
-                <div className="text-[10px] text-zinc-500 tracking-[.22em]">ADMINISTRATION</div>
-              </div>
-            </div>
-
-            <div className="mb-7">
-              <Badge color="green">SECURE STAFF ACCESS</Badge>
-              <h1 className="text-3xl font-bold mt-4 tracking-tight">Welcome back.</h1>
-              <p className="text-sm text-zinc-400 mt-2">Sign in to your administration workspace.</p>
-            </div>
-
-            <form onSubmit={submit} className="space-y-4">
-              <div>
-                <label className="text-xs text-zinc-400 block mb-2">Username</label>
-                <input className="field" value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter staff username" autoComplete="username" required />
-              </div>
-
-              <div>
-                <label className="text-xs text-zinc-400 block mb-2">Password</label>
-                <div className="relative">
-                  <input className="field pr-16" type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter password" autoComplete="current-password" required />
-                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-3 text-xs text-zinc-400">{show ? "Hide" : "Show"}</button>
-                </div>
-              </div>
-
-              {error && <div className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">{error}</div>}
-              {locked && <div className="text-sm text-amber-300">Login temporarily locked. Please wait.</div>}
-
-              <button disabled={busy || locked} className="btn btn-primary w-full py-3 disabled:opacity-40">
-                {busy ? "Authenticating..." : locked ? "Temporarily locked" : "Sign in →"}
-              </button>
-            </form>
-
-            <div className="mt-8 pt-5 border-t border-white/5 text-center text-[11px] text-zinc-500">
-              Nameless Labs · Internal Staff Portal
-              <div className="mt-2">Demo authentication · Browser-local data</div>
-            </div>
+      {page==="Overview"&&<div className="fade space-y-6">
+        <div className="flex justify-between items-end"><div><h2 className="text-xl font-semibold">Good to see you.</h2>
+          <p className="muted text-sm mt-1">Live operational snapshot from your connected workspace.</p></div>
+          <span className="tag text-emerald-300 border-emerald-400/20">● Connected session</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {[
+            ["Registered users",stats?.total_users??users.length,"↗","All real accounts"],
+            ["Active users",stats?.active_users??"—","◉","From activity records"],
+            ["Restricted",stats?.restricted_users??users.filter(u=>["restricted","banned"].includes(u.status)).length,"⌁","Moderation status"],
+            ["Open tasks",stats?.open_tasks??tasks.filter(t=>t.status!=="Done").length,"▤","Across your team"]
+          ].map(([label,val,ic,sub])=><div className="panel p-5 rise" key={label}>
+            <div className="flex justify-between muted text-sm"><span>{label}</span><span className="text-lg">{ic}</span></div>
+            <div className="text-3xl font-semibold mt-4">{val}</div><div className="text-xs muted mt-2">{sub}</div>
+          </div>)}
+        </div>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div className="panel p-5 xl:col-span-2"><div className="flex justify-between mb-5">
+            <div><h3 className="font-semibold">Recent registered users</h3><p className="muted text-xs mt-1">Latest accounts returned by your admin API</p></div>
+            <button className="text-xs text-violet-300" onClick={()=>setPage("Moderation")}>View all →</button>
+          </div>
+          {users.slice(0,5).map(u=><div className="flex items-center justify-between py-3 border-t border-white/[.05]" key={u.id}>
+            <div className="flex items-center gap-3"><div className="avatar">{initials(u.full_name||u.email)}</div><div>
+              <div className="text-sm font-medium">{u.full_name||u.username||"Unnamed user"}</div><div className="text-xs muted">{u.email}</div>
+            </div></div><span className="tag">{u.plan||"Free"}</span>
+          </div>)}
+          {!users.length&&<Empty title="No registered users returned" detail="Your admin API returned an empty user list."/>}
+          </div>
+          <div className="panel p-5"><h3 className="font-semibold mb-1">System activity</h3><p className="muted text-xs mb-4">Latest audit events</p>
+            {logs.slice(0,6).map((l,i)=><div className="py-3 border-t border-white/[.05]" key={l.id||i}>
+              <div className="text-sm">{l.action||l.event||"Activity"}</div>
+              <div className="text-xs muted mt-1">{l.actor_email||l.actor||"System"} · {dateFmt(l.created_at)}</div>
+            </div>)}
+            {!logs.length&&<Empty title="No audit events yet" detail="Events will appear here when actions are recorded."/>}
           </div>
         </div>
-      );
-    }
+      </div>}
 
-    // --------------------------------------------------
-    // FORCE PASSWORD CHANGE
-    // --------------------------------------------------
-
-    function ForcePasswordChange({ account, onComplete, onLogout }) {
-      const [oldPassword, setOldPassword] = useState("");
-      const [newPassword, setNewPassword] = useState("");
-      const [confirm, setConfirm] = useState("");
-      const [error, setError] = useState("");
-      const [busy, setBusy] = useState(false);
-
-      async function changePassword(e) {
-        e.preventDefault();
-        setError("");
-
-        if (newPassword.length < 10) {
-          setError("Use at least 10 characters for your new password.");
-          return;
-        }
-        if (newPassword !== confirm) {
-          setError("The new passwords do not match.");
-          return;
-        }
-        if (newPassword === oldPassword) {
-          setError("Choose a password different from your current password.");
-          return;
-        }
-
-        setBusy(true);
-        try {
-          const oldHash = await sha256(oldPassword);
-          if (oldHash !== account.hash) {
-            setError("Your current password is incorrect.");
-            return;
-          }
-
-          const newHash = await sha256(newPassword);
-          const staff = getStore(STORE.staff, STAFF_SEED).map(s =>
-            s.username === account.username
-              ? { ...s, hash: newHash, forceChange: false }
-              : s
-          );
-
-          setStore(STORE.staff, staff);
-          setStore(STORE.logs, [
-            { id: makeId(), action: "Password changed", actor: account.username, target: account.username, time: new Date().toISOString() },
-            ...getStore(STORE.logs, [])
-          ]);
-
-          onComplete({ ...account, hash: newHash, forceChange: false });
-        } catch {
-          setError("Unable to update password.");
-        } finally {
-          setBusy(false);
-        }
-      }
-
-      return (
-        <div className="min-h-screen flex items-center justify-center p-5">
-          <div className="panel p-8 rounded-2xl max-w-md w-full">
-            <Badge color="yellow">ACTION REQUIRED</Badge>
-            <h1 className="text-2xl font-bold mt-5">Change your password</h1>
-            <p className="text-sm text-zinc-400 mt-2 mb-6">Your account requires a password update before continuing.</p>
-
-            <form onSubmit={changePassword} className="space-y-4">
-              <input className="field" type="password" placeholder="Current password" value={oldPassword} onChange={e => setOldPassword(e.target.value)} required />
-              <input className="field" type="password" placeholder="New password (10+ characters)" value={newPassword} onChange={e => setNewPassword(e.target.value)} required />
-              <input className="field" type="password" placeholder="Confirm new password" value={confirm} onChange={e => setConfirm(e.target.value)} required />
-              {error && <p className="text-sm text-red-300">{error}</p>}
-              <button disabled={busy} className="btn btn-primary w-full">{busy ? "Updating..." : "Update password"}</button>
-              <button type="button" onClick={onLogout} className="btn btn-secondary w-full">Sign out</button>
-            </form>
-          </div>
+      {page==="Moderation"&&<div className="fade space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Trust & Safety</h2>
+          <p className="muted text-sm mt-1">Manage real registered NamelessAI accounts. No demo visitors are displayed.</p></div>
+          <button className="btn" onClick={exportUsers}>↓ Export users</button>
         </div>
-      );
-    }
-
-    // --------------------------------------------------
-    // MAIN APPLICATION
-    // --------------------------------------------------
-
-    function App() {
-      const [staff, setStaff] = useState(() => getStore(STORE.staff, STAFF_SEED));
-      const [visitors, setVisitors] = useState(() => getStore(STORE.visitors, seedVisitors()));
-      const [tasks, setTasks] = useState(() => getStore(STORE.tasks, initialTasks()));
-      const [logs, setLogs] = useState(() => getStore(STORE.logs, []));
-      const [broadcasts, setBroadcasts] = useState(() => getStore(STORE.broadcasts, []));
-      const [moderation, setModeration] = useState(() => getStore(STORE.moderation, []));
-      const [settings, setSettings] = useState(() => getStore(STORE.settings, { theme: "dark", sessionMinutes: 30 }));
-
-      const [user, setUser] = useState(null);
-      const [page, setPage] = useState("overview");
-      const [modal, setModal] = useState(null);
-      const [toast, setToast] = useState("");
-      const [search, setSearch] = useState("");
-      const [commandOpen, setCommandOpen] = useState(false);
-      const [mobileNav, setMobileNav] = useState(false);
-
-      const [taskTitle, setTaskTitle] = useState("");
-      const [taskDescription, setTaskDescription] = useState("");
-      const [taskAssignee, setTaskAssignee] = useState("Chethan");
-      const [taskPriority, setTaskPriority] = useState("Medium");
-
-      const [broadcastTitle, setBroadcastTitle] = useState("");
-      const [broadcastMessage, setBroadcastMessage] = useState("");
-      const [staffUsername, setStaffUsername] = useState("");
-      const [staffRole, setStaffRole] = useState("IT_ADMIN");
-      const [staffPassword, setStaffPassword] = useState("");
-
-      const [moderationReason, setModerationReason] = useState("");
-      const [moderationDuration, setModerationDuration] = useState("1h");
-      const [selectedVisitor, setSelectedVisitor] = useState(null);
-
-      const [filter, setFilter] = useState("All");
-
-      const can = (permission) => !!user && (PERMISSIONS[user.role] || []).includes(permission);
-
-      useEffect(() => {
-        document.documentElement.classList.toggle("light", settings.theme === "light");
-      }, [settings.theme]);
-
-      useEffect(() => {
-        if (!user) return;
-        const timeout = Math.max(1, Number(settings.sessionMinutes || 30)) * 60 * 1000;
-        const timer = setTimeout(() => {
-          notify("Session expired. Please sign in again.");
-          setUser(null);
-        }, timeout);
-        return () => clearTimeout(timer);
-      }, [user, settings.sessionMinutes]);
-
-      useEffect(() => {
-        const handler = e => {
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-            e.preventDefault();
-            setCommandOpen(v => !v);
-          }
-          if (e.key === "Escape") {
-            setModal(null);
-            setCommandOpen(false);
-          }
-        };
-        window.addEventListener("keydown", handler);
-        return () => window.removeEventListener("keydown", handler);
-      }, []);
-
-      useEffect(() => {
-        if (!toast) return;
-        const t = setTimeout(() => setToast(""), 3000);
-        return () => clearTimeout(t);
-      }, [toast]);
-
-      function notify(message) {
-        setToast(message);
-      }
-
-      function saveStaff(value) {
-        setStaff(value);
-        setStore(STORE.staff, value);
-      }
-      function saveTasks(value) {
-        setTasks(value);
-        setStore(STORE.tasks, value);
-      }
-      function saveVisitors(value) {
-        setVisitors(value);
-        setStore(STORE.visitors, value);
-      }
-      function saveLogs(value) {
-        setLogs(value);
-        setStore(STORE.logs, value);
-      }
-      function saveBroadcasts(value) {
-        setBroadcasts(value);
-        setStore(STORE.broadcasts, value);
-      }
-      function saveModeration(value) {
-        setModeration(value);
-        setStore(STORE.moderation, value);
-      }
-
-      function audit(action, target = "System") {
-        const entry = {
-          id: makeId(),
-          action,
-          target,
-          actor: user?.username || "System",
-          time: new Date().toISOString()
-        };
-        saveLogs([entry, ...logs].slice(0, 500));
-      }
-
-      function login(account) {
-        setUser(account);
-        setPage("overview");
-        notify("Welcome back, " + account.name);
-      }
-
-      function logout() {
-        setUser(null);
-        setModal(null);
-        setPage("overview");
-      }
-
-      function navigate(id) {
-        if (!can(id)) {
-          notify("You don't have permission to access that section.");
-          return;
-        }
-        setPage(id);
-        setMobileNav(false);
-      }
-
-      const filteredVisitors = useMemo(() => {
-        return visitors.filter(v => {
-          const matchesSearch = (v.name + " " + v.email).toLowerCase().includes(search.toLowerCase());
-          const matchesFilter = filter === "All" || v.status === filter;
-          return matchesSearch && matchesFilter;
-        });
-      }, [visitors, search, filter]);
-
-      function addTask(e) {
-        e.preventDefault();
-        if (!taskTitle.trim()) return;
-
-        const task = {
-          id: makeId(),
-          title: taskTitle.trim(),
-          description: taskDescription.trim(),
-          assignee: taskAssignee,
-          priority: taskPriority,
-          status: "Todo",
-          created: new Date().toISOString()
-        };
-
-        saveTasks([task, ...tasks]);
-        audit("Created task", task.title);
-        setTaskTitle("");
-        setTaskDescription("");
-        setModal(null);
-        notify("Task created.");
-      }
-
-      function updateTaskStatus(id, status) {
-        const updated = tasks.map(t => t.id === id ? { ...t, status } : t);
-        saveTasks(updated);
-        audit("Updated task status", id);
-      }
-
-      function deleteTask(id) {
-        const task = tasks.find(t => t.id === id);
-        saveTasks(tasks.filter(t => t.id !== id));
-        audit("Deleted task", task?.title || id);
-        notify("Task deleted.");
-      }
-
-      function addBroadcast(e) {
-        e.preventDefault();
-        if (!broadcastTitle.trim() || !broadcastMessage.trim()) return;
-
-        const item = {
-          id: makeId(),
-          title: broadcastTitle.trim(),
-          message: broadcastMessage.trim(),
-          author: user.username,
-          created: new Date().toISOString(),
-          active: true
-        };
-
-        saveBroadcasts([item, ...broadcasts]);
-        audit("Published announcement", item.title);
-        setBroadcastTitle("");
-        setBroadcastMessage("");
-        setModal(null);
-        notify("Announcement published.");
-      }
-
-      async function createStaff(e) {
-        e.preventDefault();
-
-        if (user.role !== "FOUNDER") {
-          notify("Only the Founder can create staff accounts.");
-          return;
-        }
-
-        if (staffUsername.trim().length < 3 || staffPassword.length < 10) {
-          notify("Username must be 3+ characters and password 10+ characters.");
-          return;
-        }
-
-        if (staff.some(s => s.username.toLowerCase() === staffUsername.trim().toLowerCase())) {
-          notify("That username already exists.");
-          return;
-        }
-
-        const newStaff = {
-          username: staffUsername.trim(),
-          name: staffUsername.trim(),
-          role: staffRole,
-          hash: await sha256(staffPassword),
-          forceChange: true,
-          active: true
-        };
-
-        saveStaff([...staff, newStaff]);
-        audit("Created staff account", newStaff.username);
-        setStaffUsername("");
-        setStaffPassword("");
-        setModal(null);
-        notify("Staff account created. Password change required at first login.");
-      }
-
-      function changeRole(username, role) {
-        if (user.role !== "FOUNDER") {
-          notify("Only the Founder can change staff roles.");
-          return;
-        }
-
-        const updated = staff.map(s => s.username === username ? { ...s, role } : s);
-        saveStaff(updated);
-        audit("Changed staff role", username + " → " + role);
-        notify("Staff role updated.");
-      }
-
-      function toggleStaff(username) {
-        if (user.role !== "FOUNDER") {
-          notify("Only the Founder can manage staff access.");
-          return;
-        }
-
-        if (username === user.username) {
-          notify("You cannot deactivate your own account.");
-          return;
-        }
-
-        const updated = staff.map(s => s.username === username ? { ...s, active: !s.active } : s);
-        saveStaff(updated);
-        audit("Changed staff account status", username);
-        notify("Staff access updated.");
-      }
-
-      function resetStaffPassword(username) {
-        if (user.role !== "FOUNDER") return;
-
-        const newPassword = prompt("Enter a temporary password (minimum 10 characters):");
-        if (!newPassword) return;
-        if (newPassword.length < 10) {
-          notify("Password must contain at least 10 characters.");
-          return;
-        }
-
-        sha256(newPassword).then(hash => {
-          const updated = staff.map(s => s.username === username
-            ? { ...s, hash, forceChange: true }
-            : s
-          );
-          saveStaff(updated);
-          audit("Reset staff password", username);
-          notify("Password reset. User must change it at next login.");
-        });
-      }
-
-      function moderateVisitor(action) {
-        if (!selectedVisitor) return;
-
-        const durationMap = {
-          "10m": 10 * 60 * 1000,
-          "1h": 60 * 60 * 1000,
-          "24h": 24 * 60 * 60 * 1000,
-          "permanent": 0
-        };
-
-        const durationMs = durationMap[moderationDuration];
-        const until = durationMs === 0 ? null : new Date(Date.now() + durationMs).toISOString();
-
-        const entry = {
-          id: makeId(),
-          visitorId: selectedVisitor.id,
-          visitorName: selectedVisitor.name,
-          action,
-          reason: moderationReason.trim() || "No reason provided",
-          duration: moderationDuration,
-          until,
-          actor: user.username,
-          created: new Date().toISOString()
-        };
-
-        const status = action === "Ban" ? "Banned" : action === "Mute" ? "Muted" : "Active";
-        saveVisitors(visitors.map(v => v.id === selectedVisitor.id ? { ...v, status } : v));
-        saveModeration([entry, ...moderation]);
-        audit(action + " visitor", selectedVisitor.name);
-        setSelectedVisitor(null);
-        setModerationReason("");
-        setModal(null);
-        notify("Moderation action recorded.");
-      }
-
-      function unrestrictVisitor(visitor) {
-        saveVisitors(visitors.map(v => v.id === visitor.id ? { ...v, status: "Active" } : v));
-        audit("Restored visitor access", visitor.name);
-        notify("Visitor access restored.");
-      }
-
-      function exportData() {
-        const data = {
-          exportedAt: new Date().toISOString(),
-          staff, visitors, tasks, logs, broadcasts, moderation, settings
-        };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "nameless-labs-admin-backup.json";
-        a.click();
-        URL.revokeObjectURL(url);
-        audit("Exported local data");
-        notify("Export prepared.");
-      }
-
-      function clearDemoData() {
-        if (user.role !== "FOUNDER") return;
-        if (!confirm("Reset demo visitors, tasks, logs, broadcasts and moderation records? Staff accounts will be preserved.")) return;
-
-        const newVisitors = seedVisitors();
-        const newTasks = initialTasks();
-        saveVisitors(newVisitors);
-        saveTasks(newTasks);
-        saveLogs([]);
-        saveBroadcasts([]);
-        saveModeration([]);
-        notify("Demo data reset.");
-      }
-
-      // Login and mandatory password-change gate
-      if (!user) return <Login onLogin={login} />;
-
-      const currentAccount = staff.find(s => s.username === user.username) || user;
-      if (currentAccount.forceChange) {
-        return <ForcePasswordChange account={currentAccount} onComplete={setUser} onLogout={logout} />;
-      }
-
-      // --------------------------------------------------
-      // PAGE CONTENT
-      // --------------------------------------------------
-
-      function Overview() {
-        const active = visitors.filter(v => v.status === "Active").length;
-        const restricted = visitors.filter(v => v.status !== "Active").length;
-        const openTasks = tasks.filter(t => t.status !== "Done").length;
-
-        return (
-          <div className="space-y-6 fade">
-            <div className="flex flex-wrap justify-between gap-4 items-end">
-              <div>
-                <div className="text-xs text-zinc-500 tracking-widest uppercase">Command center / Overview</div>
-                <h1 className="text-3xl font-bold mt-2">Good morning, {user.name}.</h1>
-                <p className="text-sm text-zinc-400 mt-2">Here's what's happening across Nameless Labs.</p>
-              </div>
-              <Badge color="green"><span className="inline-block w-1.5 h-1.5 bg-emerald-400 rounded-full mr-2 pulse-dot"></span>Systems operational</Badge>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <StatCard label="Demo visitors" value={visitors.length} change="Local sample dataset" icon="♙" />
-              <StatCard label="Active visitors" value={active} change="Currently marked active" icon="◉" />
-              <StatCard label="Open tasks" value={openTasks} change="Across all staff" icon="▤" />
-              <StatCard label="Restricted accounts" value={restricted} change="Demo moderation status" icon="⌁" />
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-              <div className="card p-5 xl:col-span-2">
-                <div className="flex justify-between items-center mb-5">
-                  <div>
-                    <h3 className="font-semibold">Workspace activity</h3>
-                    <p className="text-xs text-zinc-500 mt-1">Recent administration events</p>
-                  </div>
-                  <button onClick={() => navigate("audit")} className="text-xs accent">View logs →</button>
-                </div>
-                {logs.length === 0 ? <Empty text="No activity recorded yet." /> : (
-                  <div className="space-y-4">
-                    {logs.slice(0, 6).map(log => (
-                      <div key={log.id} className="flex gap-3 items-start border-b border-white/5 pb-3 last:border-0">
-                        <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center accent">↗</div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium">{log.action}</div>
-                          <div className="text-xs text-zinc-500 mt-1">{log.actor} · {log.target}</div>
-                        </div>
-                        <span className="text-[10px] text-zinc-500">{new Date(log.time).toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="card p-5">
-                <h3 className="font-semibold">Staff online</h3>
-                <p className="text-xs text-zinc-500 mt-1 mb-5">Registered staff accounts</p>
-                <div className="space-y-4">
-                  {staff.map(s => (
-                    <div className="flex items-center gap-3" key={s.username}>
-                      <div className="w-9 h-9 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center font-bold">{s.name[0]}</div>
-                      <div className="flex-1">
-                        <div className="text-sm font-medium">{s.name}</div>
-                        <div className="text-[10px] text-zinc-500">{s.role}</div>
-                      </div>
-                      <Badge color={s.active ? "green" : "red"}>{s.active ? "Active" : "Disabled"}</Badge>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="card p-5">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold">Latest announcements</h3>
-                {can("broadcasts") && <button className="text-xs accent" onClick={() => navigate("broadcasts")}>Manage →</button>}
-              </div>
-              {broadcasts.length === 0 ? <Empty text="No announcements published." /> :
-                <div className="space-y-3">
-                  {broadcasts.slice(0, 3).map(b => (
-                    <div key={b.id} className="p-4 rounded-xl bg-white/[.025] border border-white/5">
-                      <div className="font-medium text-sm">{b.title}</div>
-                      <p className="text-xs text-zinc-400 mt-2">{b.message}</p>
-                      <p className="text-[10px] text-zinc-600 mt-3">{b.author} · {new Date(b.created).toLocaleString()}</p>
-                    </div>
-                  ))}
-                </div>
-              }
-            </div>
-          </div>
-        );
-      }
-
-      function StaffPage() {
-        return (
-          <div className="space-y-6 fade">
-            <div className="flex justify-between items-end flex-wrap gap-3">
-              <div>
-                <div className="text-xs text-zinc-500 uppercase tracking-widest">Administration / Access</div>
-                <h1 className="text-3xl font-bold mt-2">Staff & Access</h1>
-                <p className="text-sm text-zinc-400 mt-2">Manage internal team accounts and permissions.</p>
-              </div>
-              {user.role === "FOUNDER" &&
-                <button className="btn btn-primary" onClick={() => setModal("createStaff")}>＋ Add staff</button>
-              }
-            </div>
-
-            <div className="card overflow-hidden">
-              <div className="p-5 border-b border-white/5 flex justify-between">
-                <span className="font-semibold">Staff directory</span>
-                <Badge>{staff.length} accounts</Badge>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[650px]">
-                  <thead className="text-zinc-500 text-xs bg-white/[.02]">
-                    <tr>
-                      <th className="text-left p-4">STAFF MEMBER</th>
-                      <th className="text-left p-4">ROLE</th>
-                      <th className="text-left p-4">STATUS</th>
-                      <th className="text-left p-4">PASSWORD</th>
-                      <th className="text-right p-4">ACTIONS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {staff.map(s => (
-                      <tr key={s.username} className="border-t border-white/5">
-                        <td className="p-4">
-                          <div className="font-medium">{s.name}</div>
-                          <div className="text-xs text-zinc-500">@{s.username}</div>
-                        </td>
-                        <td className="p-4">
-                          {user.role === "FOUNDER" && s.username !== user.username ? (
-                            <select className="field text-xs max-w-36" value={s.role} onChange={e => changeRole(s.username, e.target.value)}>
-                              <option value="FOUNDER">FOUNDER</option>
-                              <option value="CEO">CEO</option>
-                              <option value="IT_ADMIN">IT_ADMIN</option>
-                            </select>
-                          ) : <Badge color="purple">{s.role}</Badge>}
-                        </td>
-                        <td className="p-4"><Badge color={s.active ? "green" : "red"}>{s.active ? "Active" : "Disabled"}</Badge></td>
-                        <td className="p-4">{s.forceChange ? <Badge color="yellow">Change required</Badge> : <Badge color="green">Set</Badge>}</td>
-                        <td className="p-4 text-right">
-                          {user.role === "FOUNDER" && s.username !== user.username && (
-                            <div className="flex gap-2 justify-end">
-                              <button className="btn btn-secondary text-xs" onClick={() => resetStaffPassword(s.username)}>Reset password</button>
-                              <button className="btn btn-danger text-xs" onClick={() => toggleStaff(s.username)}>{s.active ? "Disable" : "Enable"}</button>
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="card p-5">
-              <h3 className="font-semibold mb-3">Role hierarchy</h3>
-              <div className="grid md:grid-cols-3 gap-3">
-                <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20">
-                  <Badge>FOUNDER</Badge>
-                  <p className="text-sm mt-3 font-semibold">Full control</p>
-                  <p className="text-xs text-zinc-400 mt-1">All sections, staff roles, account access and system settings.</p>
-                </div>
-                <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                  <Badge color="blue">CEO</Badge>
-                  <p className="text-sm mt-3 font-semibold">Operations access</p>
-                  <p className="text-xs text-zinc-400 mt-1">Overview, staff directory, tasks, moderation, audit and announcements.</p>
-                </div>
-                <div className="p-4 rounded-xl bg-white/[.03] border border-white/10">
-                  <Badge color="gray">IT_ADMIN</Badge>
-                  <p className="text-sm mt-3 font-semibold">Technical operations</p>
-                  <p className="text-xs text-zinc-400 mt-1">Overview, tasks, moderation and audit records.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      function TasksPage() {
-        const columns = ["Todo","In Progress","Done"];
-
-        return (
-          <div className="space-y-6 fade">
-            <div className="flex justify-between items-end flex-wrap gap-3">
-              <div>
-                <div className="text-xs text-zinc-500 uppercase tracking-widest">Workspace / Operations</div>
-                <h1 className="text-3xl font-bold mt-2">Task Center</h1>
-                <p className="text-sm text-zinc-400 mt-2">Coordinate internal work across your team.</p>
-              </div>
-              <button className="btn btn-primary" onClick={() => setModal("createTask")}>＋ Create task</button>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-4">
-              {columns.map(column => (
-                <div className="card p-4 min-h-64" key={column}>
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-semibold text-sm">{column}</h3>
-                    <Badge color={column === "Done" ? "green" : column === "In Progress" ? "blue" : "gray"}>{tasks.filter(t => t.status === column).length}</Badge>
-                  </div>
-                  <div className="space-y-3">
-                    {tasks.filter(t => t.status === column).map(task => (
-                      <div key={task.id} className="p-4 rounded-xl bg-white/[.035] border border-white/5">
-                        <div className="flex justify-between gap-2">
-                          <div className="font-medium text-sm">{task.title}</div>
-                          <Badge color={task.priority === "High" ? "red" : task.priority === "Medium" ? "yellow" : "gray"}>{task.priority}</Badge>
-                        </div>
-                        <p className="text-xs text-zinc-500 mt-2">{task.description || "No description."}</p>
-                        <div className="text-[11px] text-zinc-400 mt-4">Assigned to {task.assignee}</div>
-                        <div className="flex gap-2 mt-3 flex-wrap">
-                          <select className="field text-xs py-2" value={task.status} onChange={e => updateTaskStatus(task.id, e.target.value)}>
-                            {columns.map(c => <option key={c}>{c}</option>)}
-                          </select>
-                          <button className="btn btn-danger text-xs py-2" onClick={() => deleteTask(task.id)}>Delete</button>
-                        </div>
-                      </div>
-                    ))}
-                    {tasks.filter(t => t.status === column).length === 0 && <div className="text-xs text-zinc-600 py-8 text-center">No tasks here.</div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      }
-
-      function ModerationPage() {
-        return (
-          <div className="space-y-6 fade">
-            <div>
-              <div className="text-xs text-zinc-500 uppercase tracking-widest">Trust & Safety</div>
-              <h1 className="text-3xl font-bold mt-2">Moderation</h1>
-              <p className="text-sm text-zinc-400 mt-2">Review demo visitors and apply account restrictions.</p>
-            </div>
-
-            <div className="card overflow-hidden">
-              <div className="p-4 border-b border-white/5 flex flex-wrap gap-3 justify-between">
-                <input className="field max-w-xs" placeholder="Search visitors..." value={search} onChange={e => setSearch(e.target.value)} />
-                <select className="field max-w-40" value={filter} onChange={e => setFilter(e.target.value)}>
-                  <option>All</option>
-                  <option>Active</option>
-                  <option>Flagged</option>
-                  <option>Restricted</option>
-                  <option>Muted</option>
-                  <option>Banned</option>
-                </select>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[700px]">
-                  <thead className="text-xs text-zinc-500 bg-white/[.02]">
-                    <tr>
-                      <th className="text-left p-4">VISITOR</th>
-                      <th className="text-left p-4">PLAN</th>
-                      <th className="text-left p-4">ACTIVITY</th>
-                      <th className="text-left p-4">STATUS</th>
-                      <th className="text-right p-4">ACTION</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredVisitors.map(v => (
-                      <tr key={v.id} className="border-t border-white/5">
-                        <td className="p-4">
-                          <div className="font-medium">{v.name}</div>
-                          <div className="text-xs text-zinc-500">{v.email}</div>
-                        </td>
-                        <td className="p-4">{v.plan}</td>
-                        <td className="p-4">{v.activity} events</td>
-                        <td className="p-4">
-                          <Badge color={v.status === "Active" ? "green" : v.status === "Banned" ? "red" : "yellow"}>{v.status}</Badge>
-                        </td>
-                        <td className="p-4 text-right">
-                          {v.status === "Banned" || v.status === "Muted" || v.status === "Restricted" ? (
-                            <button className="btn btn-secondary text-xs" onClick={() => unrestrictVisitor(v)}>Restore</button>
-                          ) : (
-                            <button className="btn btn-secondary text-xs" onClick={() => { setSelectedVisitor(v); setModal("moderate"); }}>Manage</button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {filteredVisitors.length === 0 && <Empty text="No visitors match your search." />}
-              </div>
-            </div>
-
-            <div className="card p-5">
-              <h3 className="font-semibold mb-4">Recent moderation actions</h3>
-              {moderation.length === 0 ? <Empty text="No moderation actions recorded." /> : (
-                <div className="space-y-3">
-                  {moderation.slice(0, 8).map(m => (
-                    <div key={m.id} className="flex flex-wrap justify-between gap-2 border-b border-white/5 pb-3">
-                      <div>
-                        <div className="text-sm font-medium">{m.action} · {m.visitorName}</div>
-                        <div className="text-xs text-zinc-500 mt-1">{m.reason} · by {m.actor}</div>
-                      </div>
-                      <span className="text-xs text-zinc-500">{new Date(m.created).toLocaleString()}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      }
-
-      function BroadcastPage() {
-        return (
-          <div className="space-y-6 fade">
-            <div className="flex justify-between items-end flex-wrap gap-3">
-              <div>
-                <div className="text-xs text-zinc-500 uppercase tracking-widest">Communications</div>
-                <h1 className="text-3xl font-bold mt-2">Announcements</h1>
-                <p className="text-sm text-zinc-400 mt-2">Publish internal demo announcements.</p>
-              </div>
-              <button className="btn btn-primary" onClick={() => setModal("createBroadcast")}>＋ New announcement</button>
-            </div>
-
-            {broadcasts.length === 0 ? <div className="card"><Empty text="No announcements yet. Create your first announcement." /></div> :
-              <div className="space-y-3">
-                {broadcasts.map(b => (
-                  <div key={b.id} className="card p-5">
-                    <div className="flex justify-between gap-4">
-                      <div>
-                        <h3 className="font-semibold">{b.title}</h3>
-                        <p className="text-sm text-zinc-400 mt-2 whitespace-pre-wrap">{b.message}</p>
-                        <div className="text-xs text-zinc-600 mt-4">Published by {b.author} · {new Date(b.created).toLocaleString()}</div>
-                      </div>
-                      <button className="btn btn-danger h-fit text-xs" onClick={() => {
-                        saveBroadcasts(broadcasts.filter(x => x.id !== b.id));
-                        audit("Deleted announcement", b.title);
-                        notify("Announcement deleted.");
-                      }}>Delete</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            }
-          </div>
-        );
-      }
-
-      function AuditPage() {
-        return (
-          <div className="space-y-6 fade">
-            <div className="flex justify-between items-end flex-wrap gap-3">
-              <div>
-                <div className="text-xs text-zinc-500 uppercase tracking-widest">Security / Activity</div>
-                <h1 className="text-3xl font-bold mt-2">Audit Logs</h1>
-                <p className="text-sm text-zinc-400 mt-2">Local record of administrative actions.</p>
-              </div>
-              <Badge color="green">{logs.length} records</Badge>
-            </div>
-
-            <div className="card overflow-hidden">
-              {logs.length === 0 ? <Empty text="No audit events have been recorded." /> :
-                <div className="divide-y divide-white/5">
-                  {logs.map(log => (
-                    <div key={log.id} className="p-4 flex gap-4 items-start">
-                      <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center accent">↗</div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium">{log.action}</div>
-                        <div className="text-xs text-zinc-500 mt-1">Actor: {log.actor} · Target: {log.target}</div>
-                      </div>
-                      <span className="text-[10px] text-zinc-500 whitespace-nowrap">{new Date(log.time).toLocaleString()}</span>
-                    </div>
-                  ))}
-                </div>
-              }
-            </div>
-          </div>
-        );
-      }
-
-      function SettingsPage() {
-        return (
-          <div className="space-y-6 fade">
-            <div>
-              <div className="text-xs text-zinc-500 uppercase tracking-widest">Workspace / Configuration</div>
-              <h1 className="text-3xl font-bold mt-2">Settings</h1>
-              <p className="text-sm text-zinc-400 mt-2">Manage local console preferences.</p>
-            </div>
-
-            <div className="card p-5 space-y-5">
-              <div>
-                <h3 className="font-semibold">Appearance</h3>
-                <p className="text-xs text-zinc-500 mt-1">Choose your console theme.</p>
-                <div className="flex gap-3 mt-4">
-                  <button onClick={() => {
-                    const next = { ...settings, theme: "dark" };
-                    setSettings(next); setStore(STORE.settings, next);
-                  }} className={"btn " + (settings.theme === "dark" ? "btn-primary" : "btn-secondary")}>Dark / Obsidian</button>
-                  <button onClick={() => {
-                    const next = { ...settings, theme: "light" };
-                    setSettings(next); setStore(STORE.settings, next);
-                  }} className={"btn " + (settings.theme === "light" ? "btn-primary" : "btn-secondary")}>Light / Paper</button>
-                </div>
-              </div>
-
-              <div className="border-t border-white/5 pt-5">
-                <h3 className="font-semibold">Session timeout</h3>
-                <p className="text-xs text-zinc-500 mt-1">Automatic sign-out after inactivity. Demo timeout is based on the login session.</p>
-                <select className="field max-w-xs mt-4" value={settings.sessionMinutes} onChange={e => {
-                  const next = { ...settings, sessionMinutes: Number(e.target.value) };
-                  setSettings(next); setStore(STORE.settings, next);
-                  notify("Session timeout updated.");
-                }}>
-                  <option value="5">5 minutes</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="60">60 minutes</option>
-                  <option value="120">120 minutes</option>
-                </select>
-              </div>
-            </div>
-
-            {user.role === "FOUNDER" && (
-              <div className="card p-5">
-                <h3 className="font-semibold">Data management</h3>
-                <p className="text-xs text-zinc-500 mt-1">Export or reset this browser's demo data.</p>
-                <div className="flex gap-3 mt-4 flex-wrap">
-                  <button className="btn btn-secondary" onClick={exportData}>↓ Export JSON</button>
-                  <button className="btn btn-danger" onClick={clearDemoData}>Reset demo data</button>
-                </div>
-              </div>
-            )}
-
-            <div className="card p-5">
-              <h3 className="font-semibold">About this console</h3>
-              <div className="text-sm text-zinc-400 mt-3 space-y-2">
-                <p>Nameless Labs Administration Console</p>
-                <p>Version 1.0 · Local demo build</p>
-                <p>Frontend: React 18 · Tailwind CSS</p>
-                <p>Storage: Browser localStorage</p>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      // --------------------------------------------------
-      // MODALS
-      // --------------------------------------------------
-
-      function renderModal() {
-        if (modal === "createTask") {
-          return (
-            <Modal title="Create task" onClose={() => setModal(null)}>
-              <form onSubmit={addTask} className="space-y-4">
-                <div>
-                  <label className="text-xs text-zinc-400">Task title</label>
-                  <input className="field mt-2" value={taskTitle} onChange={e => setTaskTitle(e.target.value)} required placeholder="What needs to be done?" />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Description</label>
-                  <textarea className="field mt-2 min-h-24" value={taskDescription} onChange={e => setTaskDescription(e.target.value)} placeholder="Add details..." />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Assignee</label>
-                  <select className="field mt-2" value={taskAssignee} onChange={e => setTaskAssignee(e.target.value)}>
-                    {staff.filter(s => s.active).map(s => <option key={s.username} value={s.username}>{s.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Priority</label>
-                  <select className="field mt-2" value={taskPriority} onChange={e => setTaskPriority(e.target.value)}>
-                    <option>Low</option><option>Medium</option><option>High</option>
-                  </select>
-                </div>
-                <button className="btn btn-primary w-full">Create task</button>
-              </form>
-            </Modal>
-          );
-        }
-
-        if (modal === "createStaff") {
-          return (
-            <Modal title="Create staff account" onClose={() => setModal(null)}>
-              <form onSubmit={createStaff} className="space-y-4">
-                <div>
-                  <label className="text-xs text-zinc-400">Username</label>
-                  <input className="field mt-2" value={staffUsername} onChange={e => setStaffUsername(e.target.value)} placeholder="e.g. NewStaff" required />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Initial password</label>
-                  <input className="field mt-2" type="password" value={staffPassword} onChange={e => setStaffPassword(e.target.value)} placeholder="At least 10 characters" required />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Role</label>
-                  <select className="field mt-2" value={staffRole} onChange={e => setStaffRole(e.target.value)}>
-                    <option value="CEO">CEO</option>
-                    <option value="IT_ADMIN">IT_ADMIN</option>
-                  </select>
-                </div>
-                <p className="text-xs text-amber-300">The new staff member must change this password at their first login.</p>
-                <button className="btn btn-primary w-full">Create account</button>
-              </form>
-            </Modal>
-          );
-        }
-
-        if (modal === "createBroadcast") {
-          return (
-            <Modal title="Publish announcement" onClose={() => setModal(null)}>
-              <form onSubmit={addBroadcast} className="space-y-4">
-                <div>
-                  <label className="text-xs text-zinc-400">Title</label>
-                  <input className="field mt-2" value={broadcastTitle} onChange={e => setBroadcastTitle(e.target.value)} placeholder="Announcement title" required />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Message</label>
-                  <textarea className="field mt-2 min-h-32" value={broadcastMessage} onChange={e => setBroadcastMessage(e.target.value)} placeholder="Write your announcement..." required />
-                </div>
-                <button className="btn btn-primary w-full">Publish announcement</button>
-              </form>
-            </Modal>
-          );
-        }
-
-        if (modal === "moderate" && selectedVisitor) {
-          return (
-            <Modal title={"Manage " + selectedVisitor.name} onClose={() => setModal(null)}>
-              <div className="space-y-4">
-                <div className="p-3 rounded-xl bg-white/[.03]">
-                  <div className="font-medium">{selectedVisitor.name}</div>
-                  <div className="text-xs text-zinc-500 mt-1">{selectedVisitor.email}</div>
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Reason</label>
-                  <textarea className="field mt-2" value={moderationReason} onChange={e => setModerationReason(e.target.value)} placeholder="Reason for moderation..." />
-                </div>
-                <div>
-                  <label className="text-xs text-zinc-400">Duration</label>
-                  <select className="field mt-2" value={moderationDuration} onChange={e => setModerationDuration(e.target.value)}>
-                    <option value="10m">10 minutes</option>
-                    <option value="1h">1 hour</option>
-                    <option value="24h">24 hours</option>
-                    <option value="permanent">Permanent</option>
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <button className="btn btn-secondary" onClick={() => moderateVisitor("Mute")}>Mute</button>
-                  <button className="btn btn-danger" onClick={() => moderateVisitor("Ban")}>Ban account</button>
-                </div>
-              </div>
-            </Modal>
-          );
-        }
-
-        return null;
-      }
-
-      // --------------------------------------------------
-      // APP SHELL
-      // --------------------------------------------------
-
-      const pageComponents = {
-        overview: <Overview />,
-        staff: <StaffPage />,
-        tasks: <TasksPage />,
-        moderation: <ModerationPage />,
-        broadcasts: <BroadcastPage />,
-        audit: <AuditPage />,
-        settings: <SettingsPage />
-      };
-
-      return (
-        <div className="min-h-screen flex">
-          {mobileNav && <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMobileNav(false)} />}
-
-          <aside className={
-            "fixed lg:sticky top-0 z-40 h-screen w-64 panel border-r border-white/5 flex flex-col transition-transform " +
-            (mobileNav ? "translate-x-0" : "-translate-x-full lg:translate-x-0")
-          }>
-            <div className="h-20 px-6 flex items-center gap-3 border-b border-white/5">
-              <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center font-black">N</div>
-              <div>
-                <div className="font-bold text-sm tracking-tight">NAMELESS LABS</div>
-                <div className="text-[9px] text-zinc-500 tracking-[.2em]">ADMIN CONSOLE</div>
-              </div>
-            </div>
-
-            <div className="px-4 pt-6 pb-2 text-[10px] text-zinc-600 font-bold tracking-[.2em]">WORKSPACE</div>
-
-            <nav className="px-3 space-y-1 flex-1 overflow-y-auto scrollbar">
-              {NAV.filter(item => can(item.id)).map(item => (
-                <button key={item.id} onClick={() => navigate(item.id)}
-                  className={"w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-left transition " + (page === item.id ? "nav-active" : "text-zinc-400 hover:bg-white/[.04] hover:text-white")}>
-                  <Icon>{item.icon}</Icon>
-                  {item.label}
-                  {item.id === "tasks" && tasks.some(t => t.status !== "Done") && (
-                    <span className="ml-auto text-[10px] bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded-full">{tasks.filter(t => t.status !== "Done").length}</span>
-                  )}
-                </button>
-              ))}
-            </nav>
-
-            <div className="p-4 border-t border-white/5">
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[.035]">
-                <div className="w-9 h-9 rounded-full bg-violet-500/20 text-violet-300 flex items-center justify-center font-bold">{user.name[0]}</div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold truncate">{user.name}</div>
-                  <div className="text-[10px] text-zinc-500">{user.role}</div>
-                </div>
-                <button onClick={logout} title="Sign out" className="text-zinc-500 hover:text-red-300">↗</button>
-              </div>
-              <div className="text-[10px] text-zinc-600 text-center mt-3">Nameless Labs · V1.0</div>
-            </div>
-          </aside>
-
-          <main className="flex-1 min-w-0">
-            <header className="h-16 border-b border-white/5 flex items-center justify-between px-5 lg:px-8 glass sticky top-0 z-20">
-              <div className="flex items-center gap-3">
-                <button onClick={() => setMobileNav(true)} className="lg:hidden text-zinc-400 text-xl">☰</button>
-                <div className="text-sm text-zinc-500 hidden sm:block">Nameless Labs <span className="mx-2">/</span> <span className="text-white">{NAV.find(n => n.id === page)?.label || "Overview"}</span></div>
-                <div className="text-sm text-white sm:hidden font-semibold">Nameless Labs</div>
-              </div>
-              <div className="flex items-center gap-3">
-                <button onClick={() => setCommandOpen(true)} className="btn btn-secondary text-xs hidden sm:block">⌘ K <span className="text-zinc-500 ml-2">Search</span></button>
-                <button onClick={() => setPage("settings")} className="w-9 h-9 rounded-xl bg-white/[.04] border border-white/5 text-zinc-400">⚙</button>
-                <div className="w-8 h-8 rounded-full bg-violet-500/20 text-violet-300 flex items-center justify-center text-xs font-bold">{user.name[0]}</div>
-              </div>
-            </header>
-
-            <div className="p-5 lg:p-8 max-w-[1500px] mx-auto">
-              {pageComponents[page] || <Overview />}
-            </div>
-          </main>
-
-          {renderModal()}
-
-          {commandOpen && (
-            <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex justify-center items-start pt-[15vh] px-4" onClick={() => setCommandOpen(false)}>
-              <div className="panel rounded-2xl w-full max-w-lg p-3 fade" onClick={e => e.stopPropagation()}>
-                <div className="text-xs text-zinc-500 px-3 py-2">QUICK NAVIGATION</div>
-                {NAV.filter(item => can(item.id)).map(item => (
-                  <button key={item.id} onClick={() => { navigate(item.id); setCommandOpen(false); }}
-                    className="w-full text-left p-3 rounded-xl hover:bg-white/[.06] flex items-center gap-3 text-sm">
-                    <span className="accent">{item.icon}</span>{item.label}
-                    <span className="ml-auto text-zinc-600 text-xs">↵</span>
-                  </button>
-                ))}
-                <div className="border-t border-white/5 mt-2 pt-3 px-3 text-[10px] text-zinc-600">Press ESC to close</div>
-              </div>
-            </div>
-          )}
-
-          {toast && (
-            <div className="fixed bottom-5 right-5 z-[80] panel px-5 py-3 rounded-xl shadow-2xl text-sm fade">
-              <span className="text-violet-300 mr-2">●</span>{toast}
-            </div>
-          )}
+        <div className="panel p-4 flex flex-wrap gap-3">
+          <input className="field flex-1 min-w-48" placeholder="Search name, email or user ID…" value={query} onChange={e=>setQuery(e.target.value)}/>
+          <select className="field !w-auto" value={filter} onChange={e=>setFilter(e.target.value)}>
+            {["All","Active","Flagged","Restricted","Banned"].map(x=><option key={x}>{x}</option>)}
+          </select>
+          <button className="btn" onClick={()=>{setQuery("");setFilter("All")}}>Clear</button>
         </div>
-      );
-    }
+        <div className="panel table-wrap"><table><thead><tr><th>Registered user</th><th>Plan</th><th>Joined</th><th>Activity</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>{filteredUsers.map(u=><tr key={u.id}>
+            <td><div className="flex items-center gap-3"><div className="avatar">{initials(u.full_name||u.email)}</div><div>
+              <div className="font-medium">{u.full_name||u.username||"Unnamed user"}</div><div className="text-xs muted">{u.email||u.id}</div>
+            </div></div></td>
+            <td>{u.plan||"Free"}</td><td className="muted">{dateFmt(u.created_at)}</td>
+            <td>{u.activity_count??u.events_count??"—"}</td>
+            <td><span className={`tag ${["restricted","banned"].includes((u.status||"active").toLowerCase())?"text-rose-300 border-rose-400/20":u.status==="flagged"?"text-amber-200":"text-emerald-300"}`}>{u.status||"Active"}</span></td>
+            <td><button className="btn !py-1.5 text-xs" onClick={()=>{setSelected(u);setModal("manage")}}>Manage</button></td>
+          </tr>)}</tbody></table>
+          {!filteredUsers.length&&<div className="p-8"><Empty title={users.length?"No matching users":"No real users found"} detail={users.length?"Try a different search or status filter.":"Connect your registered-user source through the secure admin API. Demo records are intentionally not generated."}/></div>}
+        </div>
+        <div className="panel p-5"><h3 className="font-semibold mb-3">Recent moderation actions</h3>
+          {logs.filter(l=>String(l.action||"").match(/ban|mute|restrict|restore|unban/i)).slice(0,8).map((l,i)=><div className="py-3 border-t border-white/[.05] text-sm" key={l.id||i}>
+            <div>{l.action} · {l.target_email||l.target_user_id||"Account"}</div>
+            <div className="muted text-xs mt-1">{l.reason||"No reason recorded"} · {dateFmt(l.created_at)}</div>
+          </div>)}
+          {!logs.some(l=>String(l.action||"").match(/ban|mute|restrict|restore|unban/i))&&<p className="muted text-sm">No moderation actions recorded.</p>}
+        </div>
+      </div>}
 
-    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-  </script>
+      {page==="Staff & Access"&&<Section title="Staff & Access" desc="Administrator accounts and role assignments." items={staff} empty="No staff records returned." fields={["full_name","email","role","status"]}/>}
+
+      {page==="Task Center"&&<div className="fade">
+        <div className="flex justify-between mb-5"><div><h2 className="text-xl font-semibold">Team task board</h2><p className="muted text-sm mt-1">Tasks assigned to your development and operations team.</p></div>
+          <button className="btn primary" onClick={()=>notify("Create-task endpoint can be connected in the admin API.")}>＋ New task</button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{["Todo","In Progress","Done"].map(status=><div className="panel p-4 min-h-64" key={status}>
+          <div className="flex justify-between mb-4"><span className="font-semibold text-sm">{status}</span><span className="tag">{tasks.filter(t=>t.status===status).length}</span></div>
+          {tasks.filter(t=>t.status===status).map(t=><div className="panel p-3 mb-3" key={t.id}>
+            <div className="text-sm font-medium">{t.title}</div><div className="muted text-xs mt-2">{t.assignee_name||t.assignee_email||"Unassigned"} · {t.priority||"Normal"}</div>
+            <select className="field mt-3 !py-2 text-xs" value={t.status} onChange={e=>changeTask(t,e.target.value)}><option>Todo</option><option>In Progress</option><option>Done</option></select>
+          </div>)}
+        </div>)}</div>
+        {!tasks.length&&<Empty title="No tasks yet" detail="Create tasks through your connected task API."/>}
+      </div>}
+
+      {page==="Announcements"&&<div className="fade">
+        <div className="flex justify-between items-center mb-5"><div><h2 className="text-xl font-semibold">Announcements</h2><p className="muted text-sm mt-1">Messages published to the NamelessAI workspace.</p></div>
+          <button className="btn primary" onClick={createAnnouncement}>＋ Publish announcement</button>
+        </div>
+        <div className="space-y-3">{announcements.map(a=><div className="panel p-5" key={a.id}>
+          <div className="flex justify-between"><h3 className="font-semibold">{a.title}</h3><span className="tag">{a.status||"Published"}</span></div>
+          <p className="text-sm muted mt-2">{a.message}</p><p className="text-xs muted mt-4">{dateFmt(a.created_at)}</p>
+        </div>)}
+        {!announcements.length&&<Empty title="No announcements" detail="Published announcements will appear here."/>}</div>
+      </div>}
+
+      {page==="Audit Logs"&&<div className="fade">
+        <h2 className="text-xl font-semibold mb-1">Audit trail</h2><p className="muted text-sm mb-5">A record of administrative and moderation activity.</p>
+        <div className="panel table-wrap"><table><thead><tr><th>Event</th><th>Actor</th><th>Target</th><th>Time</th></tr></thead><tbody>
+          {logs.map((l,i)=><tr key={l.id||i}><td>{l.action||l.event}</td><td>{l.actor_email||l.actor||"System"}</td><td>{l.target_email||l.target_user_id||"—"}</td><td className="muted">{dateFmt(l.created_at)}</td></tr>)}
+        </tbody></table>{!logs.length&&<div className="p-8"><Empty title="No audit events" detail="Real admin events will be listed here."/></div>}</div>
+      </div>}
+
+      {page==="Settings"&&<div className="fade max-w-3xl space-y-4">
+        <div><h2 className="text-xl font-semibold">Workspace settings</h2><p className="muted text-sm mt-1">Connection and environment information.</p></div>
+        <div className="panel p-5"><h3 className="font-semibold">Backend connection</h3>
+          <div className="flex justify-between py-3 border-b border-white/[.05] text-sm"><span className="muted">Supabase Auth</span><span className="text-emerald-300">Connected</span></div>
+          <div className="flex justify-between py-3 border-b border-white/[.05] text-sm"><span className="muted">Admin API</span><span className="text-emerald-300">Session authorized</span></div>
+          <div className="flex justify-between py-3 text-sm"><span className="muted">User records</span><span>{users.length} loaded</span></div>
+        </div>
+        <div className="panel p-5"><h3 className="font-semibold mb-2">Security note</h3><p className="muted text-sm leading-6">All privileged operations must be validated by the server-side admin API. Do not add service-role keys to this HTML file. Frontend role checks are not a security boundary.</p></div>
+      </div>}
+    </main>
+
+    {toast&&<div className="toast fixed bottom-6 right-6 z-50 panel px-4 py-3 shadow-2xl text-sm">{toast}</div>}
+
+    {modal==="manage"&&selected&&<div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4" onClick={()=>setModal("")}>
+      <div className="panel p-6 w-full max-w-md rise" onClick={e=>e.stopPropagation()}>
+        <div className="flex justify-between items-start"><div><div className="text-xs muted">ACCOUNT MODERATION</div>
+          <h2 className="text-xl font-semibold mt-1">{selected.full_name||selected.username||selected.email}</h2>
+          <p className="muted text-xs mt-1">{selected.email} · {selected.id}</p>
+        </div><button className="btn" onClick={()=>setModal("")}>✕</button></div>
+        <div className="grid grid-cols-2 gap-3 my-5">
+          <div className="panel p-3"><div className="muted text-xs">Plan</div><div className="mt-1">{selected.plan||"Free"}</div></div>
+          <div className="panel p-3"><div className="muted text-xs">Status</div><div className="mt-1">{selected.status||"Active"}</div></div>
+        </div>
+        <label className="text-xs muted">Reason for action</label>
+        <textarea className="field mt-2 h-20 resize-none" placeholder="Add a clear moderation reason…" value={reason} onChange={e=>setReason(e.target.value)}></textarea>
+        <label className="text-xs muted block mt-4">Restriction duration</label>
+        <select className="field mt-2" value={duration} onChange={e=>setDuration(e.target.value)}>
+          <option>10 minutes</option><option>1 hour</option><option>24 hours</option><option>7 days</option><option>Permanent</option>
+        </select>
+        <div className="grid grid-cols-2 gap-2 mt-5">
+          <button className="btn" onClick={()=>act("mute")}>🔇 Mute</button>
+          <button className="btn !border-rose-400/30 !text-rose-300" onClick={()=>act("ban")}>🚫 Ban</button>
+          <button className="btn col-span-2" onClick={()=>act("restore")}>↻ Restore / Unban</button>
+        </div>
+        <p className="muted text-[11px] mt-4">Actions are sent to the secure admin API and should be enforced by the main app backend.</p>
+      </div>
+    </div>}
+  </div>;
+}
+
+function Empty({title,detail}){return <div className="text-center py-8"><div className="text-2xl mb-2 opacity-60">⌁</div><div className="font-medium text-sm">{title}</div><p className="muted text-xs mt-1">{detail}</p></div>}
+
+function Section({title,desc,items,empty,fields}){return <div className="fade">
+  <h2 className="text-xl font-semibold">{title}</h2><p className="muted text-sm mt-1 mb-5">{desc}</p>
+  <div className="panel p-4">{items.length?items.map((x,i)=><div className="flex flex-wrap gap-3 justify-between py-3 border-b border-white/[.05]" key={x.id||i}>
+    <div className="font-medium text-sm">{x.full_name||x.name||x.email||"Staff member"}</div>
+    <div className="flex gap-4 text-xs muted">{fields.slice(1).map(f=><span key={f}>{x[f]||"—"}</span>)}</div>
+  </div>):<Empty title={empty} detail="Connect the corresponding records in the admin API."/>}</div>
+</div>}
+
+function SetupScreen(){return <div className="min-h-screen grid place-items-center p-6">
+  <div className="panel max-w-2xl p-7 rise">
+    <div className="flex items-center gap-3 mb-6"><div className="avatar text-lg">N</div><div>
+      <div className="brand font-bold">NAMELESS LABS</div><div className="muted text-xs">ADMIN CONSOLE · SETUP REQUIRED</div>
+    </div></div>
+    <h1 className="text-2xl font-semibold mb-2">Connect your workspace.</h1>
+    <p className="muted text-sm leading-6">This build is designed to show real registered NamelessAI users, not seeded demo visitors. Add your public Supabase project URL and anon key in the configuration at the top of this HTML file.</p>
+    <div className="panel p-4 mt-5 text-sm"><div className="font-semibold mb-2">Required secure backend</div>
+      <p className="muted leading-6">Deploy a Supabase Edge Function named <code>admin-console</code> with routes for users, staff, tasks, audit-logs, announcements, overview, and user moderation actions. It must validate the bearer token and confirm the caller's admin role on every request. Never expose the service-role key in this file.</p>
+    </div>
+    <div className="mt-5 text-xs muted">No fake users are created or displayed. Until configured, the console remains in setup mode.</div>
+  </div>
+</div>}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
 </body>
 </html>
