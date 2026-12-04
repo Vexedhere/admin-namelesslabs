@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09090b">
 <title>Nameless Labs · Admin Console</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://cdn.tailwindcss.com"><link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><script defer src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script defer src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script defer src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#09090b;--panel:#111114;--line:rgba(255,255,255,.075);--muted:#85858f;--text:#f4f4f5;--violet:#a78bfa}
@@ -111,7 +111,7 @@ function App(){
   try{
    const [staffOut,taskOut]=await Promise.all([workspaceCall({action:"staff-list"}),workspaceCall({action:"task-list"})]);
    setData(d=>({...d,staff:staffOut.staff||[]}));setTasks(taskOut.tasks||[]);
-   if(["OWNER","FOUNDER"].includes(role)){const a=await workspaceCall({action:"audit-list"});setAudits(a.events||[]);}
+   if(["OWNER","FOUNDER"].includes(role)&&page==="Audit Logs"){const a=await workspaceCall({action:"audit-list"});setAudits(a.events||[]);}
   }catch(e){setError(e.message);}
  };
  const refresh=async()=>{
