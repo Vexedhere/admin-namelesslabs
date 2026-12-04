@@ -4,7 +4,6 @@ const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"au
 const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
 const hex=(b:Uint8Array)=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
 const digest=async(s:string)=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))));
-const roles=["DEVELOPER","IT_ADMIN","CMO"];
 const legacy=[["Chethan","OWNER"],["Vijay","FOUNDER"],["Kedar","CMO"],["ITAdmin","IT_ADMIN"],["Shoaib","DEVELOPER"]];
 const db=()=>createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
 const audit=async(s:any,actor:string,action:string,target:string|null=null,task:string|null=null,details:Record<string,unknown>={})=>{await s.from("nl_admin_audit_events").insert({actor,action,target_username:target,task_id:task,details});};
@@ -36,18 +35,18 @@ Deno.serve(async(req)=>{
  if(memberError||!member||!member.enabled)return reply({error:"Admin disabled"},403);
  const role=member.role,owner=["OWNER","FOUNDER"].includes(role);
  if(action==="staff-list"){
-  const {data,error}=await s.from("nl_admin_staff").select("username,role,enabled,created_at,created_by").order("created_at",{ascending:true}).limit(100);
+  const {data,error}=await s.from("nl_admin_staff").select("username,role,enabled,created_at,created_by,hierarchy_order").order("hierarchy_order",{ascending:true}).order("created_at",{ascending:true}).limit(100);
   if(error)return reply({error:"Could not load staff."},500);return reply({staff:data||[]});
  }
  if(action==="staff-create"){
   if(!owner)return reply({error:"Only owners can add staff."},403);
-  const name=String(body.username||"").trim(),password=String(body.password||""),newRole=String(body.role||"").toUpperCase();
+  const name=String(body.username||"").trim(),password=String(body.password||""),newRole=String(body.role||"").trim().toUpperCase().replace(/\\s+/g,"_");
   if(!/^[A-Za-z0-9._-]{3,32}$/.test(name))return reply({error:"Username must be 3–32 characters using letters, numbers, dots, underscores or hyphens."},400);
-  if(!roles.includes(newRole))return reply({error:"Choose a permitted staff role."},400);
+  if(newRole.length<2||newRole.length>32||!/^[A-Z][A-Z0-9_-]*$/.test(newRole)||["OWNER","FOUNDER"].includes(newRole))return reply({error:"Enter a valid custom role title (2–32 letters, numbers, spaces or hyphens)."},400);
   if(password.length<12||password.length>128)return reply({error:"Password must be 12–128 characters."},400);
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(salt.match(/.{2}/g)!.map(x=>parseInt(x,16))),iterations:310000},key,256),hash=hex(new Uint8Array(bits));
-  const {error}=await s.from("nl_admin_staff").insert({username:name,role:newRole,password_salt:salt,password_hash:hash,iterations:310000,enabled:true,created_by:username});
+  const {data:lastStaff}=await s.from("nl_admin_staff").select("hierarchy_order").not("role","in","(OWNER,FOUNDER)").order("hierarchy_order",{ascending:false}).limit(1).maybeSingle();\n  const {error}=await s.from("nl_admin_staff").insert({username:name,role:newRole,hierarchy_order:(lastStaff?.hierarchy_order??10)+10,password_salt:salt,password_hash:hash,iterations:310000,enabled:true,created_by:username});
   if(error)return reply({error:error.code==="23505"?"That username already exists.":"Could not create staff account."},error.code==="23505"?409:500);
   const {error:linkError}=await s.from("admin_accounts").upsert({username:name,password_hash:"managed-by-admin-console",role:"MANAGER",enabled:true},{onConflict:"username",ignoreDuplicates:true});
   if(linkError){await s.from("nl_admin_staff").delete().eq("username",name);return reply({error:"Could not link the account to the session service."},500);}
@@ -57,14 +56,30 @@ Deno.serve(async(req)=>{
   if(!owner)return reply({error:"Only owners can manage staff access."},403);
   const target=String(body.username||"").trim(),updates:any={updated_at:new Date().toISOString()};
   if(!target||target===username)return reply({error:"You cannot change your own access here."},400);
-  const {data:targetRow}=await s.from("nl_admin_staff").select("role").eq("username",target).maybeSingle();
+  const {data:targetRow}=await s.from("nl_admin_staff").select("role,hierarchy_order").eq("username",target).maybeSingle();
   if(!targetRow)return reply({error:"Staff member not found."},404);
   if(["OWNER","FOUNDER"].includes(targetRow.role))return reply({error:"Owner and founder access cannot be changed here."},403);
   if(body.enabled!==undefined)updates.enabled=!!body.enabled;
-  if(body.role!==undefined){const next=String(body.role).toUpperCase();if(!roles.includes(next))return reply({error:"Invalid staff role."},400);updates.role=next;}
+  if(body.role!==undefined){const next=String(body.role).trim().toUpperCase().replace(/\\s+/g,"_");if(next.length<2||next.length>32||!/^[A-Z][A-Z0-9_-]*$/.test(next)||["OWNER","FOUNDER"].includes(next))return reply({error:"Enter a valid custom role title."},400);updates.role=next;}
   const {error}=await s.from("nl_admin_staff").update(updates).eq("username",target);
   if(error)return reply({error:"Could not update staff member."},500);
   await audit(s,username,"staff_updated",target,null,{enabled:updates.enabled,role:updates.role});return reply({ok:true});
+ }
+ if(action==="staff-reorder"){
+  if(!owner)return reply({error:"Only owners can change the staff hierarchy."},403);
+  const target=String(body.username||"").trim(),direction=String(body.direction||"");
+  if(!["up","down"].includes(direction))return reply({error:"Choose up or down."},400);
+  const {data:ordered,error}=await s.from("nl_admin_staff").select("username,role,hierarchy_order").not("role","in","(OWNER,FOUNDER)").order("hierarchy_order",{ascending:true}).order("created_at",{ascending:true});
+  if(error)return reply({error:"Could not load staff hierarchy."},500);
+  const index=(ordered||[]).findIndex((x:any)=>x.username===target);
+  const other=(ordered||[])[index+(direction==="up"?-1:1)];
+  if(index<0||!other)return reply({error:"That staff member cannot move further."},400);
+  const current=ordered[index];
+  const {error:first}=await s.from("nl_admin_staff").update({hierarchy_order:other.hierarchy_order}).eq("username",current.username);
+  const {error:second}=await s.from("nl_admin_staff").update({hierarchy_order:current.hierarchy_order}).eq("username",other.username);
+  if(first||second)return reply({error:"Could not update hierarchy order."},500);
+  await audit(s,username,"staff_hierarchy_changed",target,null,{direction,swapped_with:other.username});
+  return reply({ok:true});
  }
  if(action==="task-list"){
   let q=s.from("nl_admin_tasks").select("id,title,description,assigned_to,created_by,status,priority,due_at,completed_at,created_at,updated_at").order("due_at",{ascending:true,nullsFirst:false}).order("created_at",{ascending:false}).limit(200);
