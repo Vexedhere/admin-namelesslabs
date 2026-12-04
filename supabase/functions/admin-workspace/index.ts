@@ -34,6 +34,27 @@ Deno.serve(async(req)=>{
  }
  if(memberError||!member||!member.enabled)return reply({error:"Admin disabled"},403);
  const role=member.role,owner=["OWNER","FOUNDER"].includes(role);
+ if(action==="staff-password-change"){
+  const target=String(body.username||username).trim(),currentPassword=String(body.current_password||""),newPassword=String(body.new_password||"");
+  if(newPassword.length<12||newPassword.length>128)return reply({error:"New password must be 12–128 characters."},400);
+  const {data:targetRow,error:targetError}=await s.from("nl_admin_staff").select("username,role,enabled,password_salt,password_hash,iterations").eq("username",target).maybeSingle();
+  if(targetError||!targetRow||!targetRow.enabled)return reply({error:"Active staff account not found."},404);
+  if(target!==username){if(!owner)return reply({error:"Only owners can reset another staff member’s password."},403);if(["OWNER","FOUNDER"].includes(targetRow.role))return reply({error:"Owner and founder passwords can only be changed by their own account."},403);}
+  else {
+   if(!currentPassword)return reply({error:"Enter your current password."},400);
+   if(!targetRow.password_salt||!targetRow.password_hash||targetRow.password_hash==="LEGACY")return reply({error:"This legacy account needs an owner-assisted password reset."},400);
+   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(currentPassword),"PBKDF2",false,["deriveBits"]);
+   const iterations=Number(targetRow.iterations)||310000;
+   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(String(targetRow.password_salt).match(/.{2}/g)!.map(x=>parseInt(x,16))),iterations},key,256);
+   if(hex(new Uint8Array(bits))!==targetRow.password_hash)return reply({error:"Current password is incorrect."},403);
+  }
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),key=await crypto.subtle.importKey("raw",new TextEncoder().encode(newPassword),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(salt.match(/.{2}/g)!.map(x=>parseInt(x,16))),iterations:310000},key,256),hash=hex(new Uint8Array(bits));
+  const {error}=await s.from("nl_admin_staff").update({password_salt:salt,password_hash:hash,iterations:310000,updated_at:new Date().toISOString()}).eq("username",target);
+  if(error)return reply({error:"Could not update password."},500);
+  await audit(s,username,target===username?"staff_password_changed":"staff_password_reset",target,null,{changed_by_owner:target!==username});
+  return reply({ok:true});
+ }
  if(action==="staff-list"){
   const {data,error}=await s.from("nl_admin_staff").select("username,role,enabled,created_at,created_by,hierarchy_order").order("hierarchy_order",{ascending:true}).order("created_at",{ascending:true}).limit(100);
   if(error)return reply({error:"Could not load staff."},500);return reply({staff:data||[]});
