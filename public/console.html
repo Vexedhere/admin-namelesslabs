@@ -146,7 +146,7 @@ function App(){
    <div className="text-[10px] muted tracking-[.2em] px-3 mb-3">WORKSPACE</div>
    <nav className="space-y-1">{NAV.map(([n,ic])=><button key={n} onClick={()=>{setPage(n);setMobile(false)}} className={"navbtn "+(page===n?"active":"")}><span className="text-lg w-5 text-center">{ic}</span><span className="text-sm">{n}</span>{n==="Moderation"&&<span className="ml-auto text-[10px] tag">{data.users.length+data.visitors.length}</span>}</button>)}</nav>
    <div className="mt-auto panel p-3"><div className="flex items-center gap-2"><div className="avatar">{initials(username)}</div><div className="min-w-0"><div className="text-sm font-semibold">{username}</div><div className="text-[10px] text-violet-300">{role}</div></div></div><button className="text-xs muted mt-3 hover:text-white" onClick={()=>logout()}>↗ Sign out</button></div>
-   <div className="text-[10px] muted mt-4 px-2">Nameless Labs · V1.1</div>
+   <div className="text-[10px] muted mt-4 px-2">Nameless Labs · V1.2</div>
   </aside>
   <main className="flex-1 min-w-0 mainpad p-8">
    <header className="flex items-center justify-between gap-4 mb-8"><div className="flex items-center gap-3"><button className="btn mobiletop hidden" onClick={()=>setMobile(true)}>☰</button><div><div className="text-xs muted mb-1">Nameless Labs / {page}</div><h1 className="text-2xl font-semibold">{page}</h1></div></div>
