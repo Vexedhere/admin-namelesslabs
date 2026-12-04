@@ -1,11 +1,14 @@
-tegrate the <Lightfall /> component from React Bits
+.lightfall-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 
-You are helping integrate an open-source React component into an existing application.
-
-### Component: Lightfall
-### Variant: JavaScript + CSS
-
-
----
-
-### Usage Example
+.lightfall-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
