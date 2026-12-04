@@ -41,7 +41,6 @@ html,body,#root{min-height:100%;width:100%;}body{overflow-x:hidden}
 @media(max-width:850px){.sidebar{position:fixed;height:100dvh;width:min(84vw,300px);max-width:300px;overflow-y:auto}.mainpad{padding:16px!important}.mainpad>header{align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:22px}.mainpad>header>div:last-child{margin-left:auto}.mainpad>header h1{font-size:22px}.panel{border-radius:14px}}
 @media(max-width:560px){.mainpad{padding:13px!important}.mainpad>header{position:relative}.mainpad>header>div:first-child{min-width:0}.mainpad>header>div:last-child{width:100%;justify-content:flex-end}.mainpad>header .avatar{flex:0 0 auto}.mainpad .panel{padding:14px}.mainpad h2{font-size:19px}.mainpad table{min-width:680px}.mainpad .tag{white-space:normal}.mainpad .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)}.mainpad .grid.grid-cols-2 button,.mainpad .grid.grid-cols-2 select{width:100%}}
 @media(prefers-reduced-motion:no-preference){.panel{transition:border-color .22s,transform .22s,background .22s}.panel:hover{border-color:rgba(167,139,250,.16)}}
-</style>
 /* Nameless Labs command center v2 */
 :root{--violet:#a78bfa;--panel-edge:rgba(255,255,255,.075)}
 body{background:#08080b}
@@ -66,6 +65,12 @@ body::before{animation:none!important;transform:none!important;background:radial
 @media(max-width:1150px){.staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.task-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.staff-grid,.task-board{grid-template-columns:1fr}.hero-actions{width:100%}.hero-actions .btn{flex:1}.hero-foot{gap:10px}.task-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.swipe-toast{right:16px;bottom:16px;min-width:0}.modal-card{padding:20px}}
 @media(prefers-reduced-motion:reduce){.spring-check-box,.spring-check-box:after,.toast-fuse{animation:none!important;transition:none!important}}
+
+/* Overview v2 layout */
+.overview-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px;align-items:start}.overview-card{min-width:0}.overview-table{width:100%;min-width:620px}.overview-table td{padding:14px 16px}.overview-table th{padding:12px 16px}.overview-section-title{font:600 15px 'Space Grotesk';letter-spacing:-.02em}.overview-subtitle{font-size:11px;color:#85858f;margin-top:4px}.overview-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.055)}.overview-list-row:first-child{border-top:0}.overview-stat{font-size:26px;font-weight:650;letter-spacing:-.06em}.overview-empty{padding:24px 12px;text-align:center;color:#85858f;font-size:12px;border:1px dashed rgba(255,255,255,.09);border-radius:12px}.overview-action{font-size:11px;color:#c4b5fd}.overview-action:hover{color:#fff}.overview-mini-bar{height:5px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.overview-mini-bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7651d9,#c4b5fd)}
+@media(max-width:1050px){.overview-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.dashboard-hero{padding:20px!important;min-height:0}.hero-foot{gap:12px}.overview-table{min-width:580px}}
+</style>
 </head>
 <body><div id="root"></div>
 <script type="text/babel">
@@ -154,22 +159,76 @@ function App(){
    </header>
    {error&&<div className="panel border-rose-400/20 bg-rose-500/5 p-3 mb-5 text-sm text-rose-200 flex justify-between gap-3"><span>{error}</span><button onClick={()=>setError("")}>✕</button></div>}
    {loading&&<div className="bar mb-5"><span style={{width:"75%"}}/></div>}
-   {page==="Overview"&&<div className="fade space-y-6">
+   {page==="Overview"&&<div className="fade space-y-5">
     <section className="dashboard-hero panel p-6 md:p-8">
-     <div className="hero-copy"><div className="hero-kicker"><span className="live-pulse"></span> PRIVATE OPERATIONS / LIVE WORKSPACE</div><h2 className="text-2xl md:text-3xl font-semibold mt-3">Good to see you, {username}.</h2><p className="muted text-sm mt-2 max-w-xl">Your team, platform signals and active work — organized in one place. Keep the next move clear.</p></div>
-     <div className="hero-actions">{isOwner&&<button className="btn primary" onClick={()=>setShowTaskModal(true)}>＋ Assign a task</button>}<button className="btn" onClick={()=>setPage("Staff & Access")}>View staff directory ↗</button></div>
-     <div className="hero-foot"><span>SESSION <b>{role}</b></span><span>SUPABASE <b className="text-emerald-300">CONNECTED</b></span><span>WORK QUEUE <b>{tasks.filter(t=>t.status!=="DONE").length} OPEN</b></span></div>
+     <div className="hero-copy">
+      <div className="hero-kicker"><span className="live-pulse"></span> PRIVATE OPERATIONS / LIVE WORKSPACE</div>
+      <h2 className="text-2xl md:text-3xl font-semibold mt-3">Good to see you, {username}.</h2>
+      <p className="muted text-sm mt-2 max-w-xl">Your operations at a glance. Review real platform activity, keep your team aligned and move the next priority forward.</p>
+     </div>
+     <div className="hero-actions">
+      {isOwner&&<button className="btn primary" onClick={()=>setShowTaskModal(true)}>＋ Assign a task</button>}
+      <button className="btn" onClick={()=>setPage("Moderation")}>Manage accounts ↗</button>
+      <button className="btn" onClick={()=>setPage("Staff & Access")}>Staff directory ↗</button>
+     </div>
+     <div className="hero-foot"><span>SESSION <b>{role}</b></span><span>DATABASE <b className="text-emerald-300">CONNECTED</b></span><span>LAST REFRESH <b>{loading?"SYNCING": "LIVE"}</b></span></div>
     </section>
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">{stats.map(([label,value,ic],i)=><div className="metric-card panel p-5 rise" key={label}><div className="flex justify-between items-center"><span className="muted text-xs">{label}</span><span className="metric-icon">{ic}</span></div><div className="text-3xl font-semibold mt-4 tabular-nums">{value}</div><div className="metric-line"><span style={{width:(i===2?Math.min(100,value*9):Math.min(100,value?Math.max(12,value/5):0))+"%"}}/></div><div className="text-[10px] muted mt-2">Live records returned from Supabase</div></div>)}</div>
-    <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-     <div className="panel p-5 xl:col-span-2"><div className="flex items-center justify-between mb-4"><div><h3 className="font-semibold">Latest accounts</h3><p className="muted text-xs mt-1">Recently registered on NamelessAI</p></div><button className="text-xs text-violet-300" onClick={()=>setPage("Moderation")}>Open moderation →</button></div>
-      {data.users.slice(0,6).map(u=><div className="flex items-center justify-between gap-3 py-3 border-t border-white/[.05]" key={u.id}><div className="flex items-center gap-3 min-w-0"><div className="avatar">{initials(u.display_name||u.email)}</div><div className="min-w-0"><div className="text-sm font-medium truncate">{u.display_name||"Nameless user"}</div><div className="text-xs muted truncate">{u.email||u.id}</div></div></div><span className="tag">{u.tier||"FREE"}</span></div>)}{!data.users.length&&<Empty title="No registered profiles" desc="No account rows were returned from Supabase."/>}
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+     {stats.map(([label,value,ic],i)=><div className="metric-card panel p-5 rise" key={label}>
+      <div className="flex justify-between items-center"><span className="muted text-xs">{label}</span><span className="metric-icon">{ic}</span></div>
+      <div className="overview-stat mt-4 tabular-nums">{value}</div>
+      <div className="metric-line"><span style={{width:(i===2?Math.min(100,value*9):Math.min(100,value?Math.max(12,value/5):0))+"%"}}/></div>
+      <div className="text-[10px] muted mt-2">{i===0?"Real registered profiles":i===1?"Recorded visitor sessions":i===2?"Tasks not yet completed":"Accounts currently banned"}</div>
+     </div>)}
+    </div>
+    <div className="overview-layout">
+     <section className="overview-card panel overflow-hidden">
+      <div className="p-5 flex items-center justify-between gap-3">
+       <div><h3 className="overview-section-title">Recently registered accounts</h3><p className="overview-subtitle">Latest real profiles returned by Supabase</p></div>
+       <button className="overview-action whitespace-nowrap" onClick={()=>setPage("Moderation")}>All accounts ↗</button>
+      </div>
+      <div className="table-wrap">
+       <table className="overview-table"><thead><tr><th>Account</th><th>Plan</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>
+        {[...data.users].sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0)).slice(0,7).map(u=><tr key={u.id}>
+         <td><div className="flex items-center gap-3 min-w-0"><div className="avatar">{initials(u.display_name||u.email)}</div><div className="min-w-0"><div className="font-medium truncate">{u.display_name||"Nameless user"}</div><div className="text-xs muted truncate">{u.email||u.id}</div></div></div></td>
+         <td><span className="tag">{u.tier||"FREE"}</span></td><td className="muted whitespace-nowrap">{u.created_at?new Date(u.created_at).toLocaleDateString():"—"}</td>
+         <td><span className={"tag "+(u.banned?"text-rose-300":"text-emerald-300")}>{u.banned?"Banned":"Active"}</span></td>
+         <td><button className="btn text-xs" onClick={()=>{setPage("Moderation");openDetail(u,"user")}}>View</button></td>
+        </tr>)}
+       </tbody></table>
+       {!data.users.length&&<div className="p-5"><Empty title="No registered profiles" desc="No account rows were returned from Supabase. Nothing is being fabricated."/></div>}
+      </div>
+     </section>
+     <div className="space-y-4">
+      <section className="overview-card panel p-5">
+       <div className="flex items-center justify-between gap-3"><div><h3 className="overview-section-title">Task pipeline</h3><p className="overview-subtitle">Live workload by status</p></div><button className="overview-action" onClick={()=>setPage("Task Center")}>Open board ↗</button></div>
+       <div className="grid grid-cols-2 gap-3 mt-5">
+        {taskGroups.map(([status,label])=><div className="rounded-xl border border-white/[.06] bg-white/[.02] p-3" key={status}><div className="muted text-[10px] tracking-wide">{label.toUpperCase()}</div><div className="text-xl font-semibold mt-2">{tasks.filter(t=>t.status===status).length}</div></div>)}
+       </div>
+       <div className="mt-4"><div className="flex justify-between text-[10px] muted mb-2"><span>Completed tasks</span><b className="text-zinc-200">{tasks.length?Math.round(tasks.filter(t=>t.status==="DONE").length/tasks.length*100):0}%</b></div><div className="overview-mini-bar"><span style={{width:(tasks.length?tasks.filter(t=>t.status==="DONE").length/tasks.length*100:0)+"%"}}/></div></div>
+       {!tasks.length&&<p className="muted text-xs mt-3">No tasks have been created yet. Assign the first task to start tracking delivery.</p>}
+      </section>
+      <section className="overview-card panel p-5">
+       <div className="flex items-center justify-between gap-3"><div><h3 className="overview-section-title">Staff access</h3><p className="overview-subtitle">Workspace accounts and permissions</p></div><button className="overview-action" onClick={()=>setPage("Staff & Access")}>Directory ↗</button></div>
+       <div className="flex items-end gap-3 mt-4"><div className="overview-stat">{data.staff.length}</div><div className="text-xs muted pb-1">staff accounts</div><div className="ml-auto text-xs text-emerald-300 pb-1">{data.staff.filter(s=>s.enabled).length} enabled</div></div>
+       <div className="mt-3 space-y-1">
+        {data.staff.slice(0,4).map(st=><div className="overview-list-row" key={st.username}><div className="flex items-center gap-2 min-w-0"><div className="avatar !w-8 !h-8 !rounded-lg text-xs">{initials(st.username)}</div><span className="text-xs font-medium truncate">{st.username}</span></div><span className="tag">{st.role.replace("_"," ")}</span></div>)}
+        {!data.staff.length&&<div className="overview-empty">No staff accounts returned by the workspace service.</div>}
+       </div>
+      </section>
      </div>
-     <div className="panel p-5"><div className="flex justify-between items-center"><div><h3 className="font-semibold">Team pulse</h3><p className="muted text-xs mt-1">Staff and task activity</p></div><span className="tag">{data.staff.filter(s=>s.enabled).length} ACTIVE</span></div>
-      <div className="team-pulse"><div className="pulse-ring"><strong>{tasks.filter(t=>t.status!=="DONE").length}</strong><span>OPEN</span></div><div><div className="text-sm font-medium">{tasks.length?tasks.filter(t=>t.status==="DONE").length+" completed":"No tasks yet"}</div><div className="muted text-xs mt-1">{data.staff.length} staff accounts in directory</div></div></div>
-      <button className="btn w-full mt-3" onClick={()=>setPage("Task Center")}>Open task center ↗</button>
-      <div className="mt-5 pt-4 border-t border-white/[.06]"><div className="text-[10px] muted tracking-widest mb-3">RECENT STAFF</div>{data.staff.slice(0,4).map(s=><div className="flex items-center justify-between py-2" key={s.username}><div className="flex items-center gap-2"><div className="avatar !w-7 !h-7 !rounded-lg text-[10px]">{initials(s.username)}</div><span className="text-xs">{s.username}</span></div><span className="text-[10px] muted">{s.role}</span></div>)}</div>
-     </div>
+    </div>
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+     <section className="panel p-5">
+      <div className="flex items-center justify-between gap-3 mb-3"><div><h3 className="overview-section-title">Recent visitor sessions</h3><p className="overview-subtitle">Recorded sessions only — not estimated live users</p></div><button className="overview-action" onClick={()=>{setKind("Visitor sessions");setFilter("All");setPage("Moderation")}}>View sessions ↗</button></div>
+      {data.visitors.slice(0,5).map(v=><div className="overview-list-row" key={v.session_id}><div className="min-w-0"><div className="text-xs font-medium truncate">{v.display_name||"Visitor session"}</div><div className="text-[10px] muted truncate">{v.current_path||v.session_id}</div></div><div className="text-[10px] muted whitespace-nowrap">{ago(v.last_seen)}</div></div>)}
+      {!data.visitors.length&&<div className="overview-empty">No visitor sessions were returned from Supabase.</div>}
+     </section>
+     <section className="panel p-5">
+      <div className="flex items-center justify-between gap-3 mb-3"><div><h3 className="overview-section-title">Latest announcements</h3><p className="overview-subtitle">Messages published to NamelessAI</p></div><button className="overview-action" onClick={()=>setPage("Announcements")}>Manage ↗</button></div>
+      {data.announcements.slice(0,4).map(a=><div className="overview-list-row" key={a.id}><div className="min-w-0"><div className="text-xs font-medium truncate">{a.title}</div><div className="text-[10px] muted mt-1">{a.category||"UPDATE"} · {ago(a.created_at)}</div></div><span className="tag">Published</span></div>)}
+      {!data.announcements.length&&<div className="overview-empty">No announcements have been published yet.</div>}
+     </section>
     </div>
    </div>}
    {page==="Moderation"&&<div className="fade space-y-5">
