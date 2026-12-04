@@ -1,0 +1,66 @@
+"use client";
+import { FormEvent, useEffect, useState } from "react";
+import Lightfall from "@/components/lightfall";
+
+const API = "https://nzaelikbjumaidaombmp.supabase.co/functions/v1/admin-console";
+export default function Home() {
+  const [identity,setIdentity]=useState("");
+  const [password,setPassword]=useState("");
+  const [showPassword,setShowPassword]=useState(false);
+  const [remember,setRemember]=useState(true);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
+  const [shake,setShake]=useState(false);
+  const [welcome,setWelcome]=useState(false);
+  const [ready,setReady]=useState(false);
+  const [forgot,setForgot]=useState(false);
+  const [timeGreeting,setTimeGreeting]=useState("Welcome back");
+  useEffect(()=>{
+    const h=new Date().getHours();
+    setTimeGreeting(h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Working late?");
+    const remembered=localStorage.getItem("nl_admin_token");
+    if(remembered){sessionStorage.setItem("nl_admin_token",remembered);sessionStorage.setItem("nl_admin_user",localStorage.getItem("nl_admin_user")||"");sessionStorage.setItem("nl_admin_role",localStorage.getItem("nl_admin_role")||"");setReady(true);}
+  },[]);
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault(); if(loading)return; setLoading(true);setError("");
+    try{
+      const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"login",username:identity.trim(),password})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.token)throw new Error(data.error||"Those credentials didn't match an admin account.");
+      sessionStorage.setItem("nl_admin_token",data.token);sessionStorage.setItem("nl_admin_user",data.username||identity.trim());sessionStorage.setItem("nl_admin_role",data.role||"ADMIN");
+      if(remember){localStorage.setItem("nl_admin_token",data.token);localStorage.setItem("nl_admin_user",data.username||identity.trim());localStorage.setItem("nl_admin_role",data.role||"ADMIN");}
+      else{localStorage.removeItem("nl_admin_token");localStorage.removeItem("nl_admin_user");localStorage.removeItem("nl_admin_role");}
+      setWelcome(true);window.setTimeout(()=>setReady(true),1500);
+    }catch(err){setError(err instanceof Error?err.message:"Unable to sign in.");setShake(true);window.setTimeout(()=>setShake(false),380);}
+    finally{setLoading(false);}
+  }
+  if(ready)return <iframe title="Nameless Labs Admin Console" className="console-frame" src="/console.html"/>;
+  return <main className="login-shell">
+    <Lightfall/>
+    <section className="login-copy">
+      <div className="brandline"><div className="brand-mark">N</div><div><div className="brand-name">NAMELESS LABS</div><div className="brand-sub">PRIVATE OPERATIONS</div></div></div>
+      <div className="eyebrow">ADMINISTRATOR ACCESS · V1.2</div>
+      <h1 className="hero-title">{timeGreeting}.<br/>Your command<br/><span>starts here.</span></h1>
+      <p className="hero-desc">One secure space to oversee the platform, manage access, and keep everything moving.</p>
+    </section>
+    <section className="login-side">
+      <div className={"login-card "+(shake?"shake":"")}>
+        <div className="card-kicker">Restricted workspace</div>
+        <h2 className="card-title">Sign in to continue</h2>
+        <p className="card-sub">Enter your administrator credentials to access the Nameless Labs command center.</p>
+        <form onSubmit={submit}>
+          <div className="form-field"><input id="identity" type="text" autoComplete="username" placeholder=" " required value={identity} onChange={e=>setIdentity(e.target.value)}/><label htmlFor="identity">Admin email or username</label></div>
+          <div className="form-field"><input id="password" type={showPassword?"text":"password"} autoComplete="current-password" placeholder=" " required value={password} onChange={e=>setPassword(e.target.value)}/><label htmlFor="password">Password</label><button type="button" className="field-icon" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?"HIDE":"SHOW"}</button></div>
+          <div className="form-options"><label className="remember"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember this device</label><button type="button" className="text-link" onClick={()=>setForgot(v=>!v)}>Forgot password?</button></div>
+          {forgot&&<div className="login-error" role="status">Password recovery is managed by the workspace owner. Contact an existing Nameless Labs administrator to reset access.</div>}
+          {error&&<div className="login-error" role="alert">{error}</div>}
+          <button className="submit-btn" type="submit" disabled={loading}>{loading?<><span className="spinner"/>Verifying credentials…</>:<>Enter command center <span aria-hidden="true">↗</span></>}</button>
+        </form>
+        <div className="card-foot"><span className="secure-dot"/><span>Encrypted admin session · Authorized personnel only</span></div>
+        <div style={{marginTop:17,textAlign:"center",fontSize:10,color:"#686775"}}>Account creation and social sign-in are disabled for this private admin portal.</div>
+      </div>
+    </section>
+    <div className="copy-foot">© {new Date().getFullYear()} NAMELESS LABS <span style={{padding:"0 9px",color:"#393744"}}>·</span> INTERNAL SYSTEMS</div>
+    {welcome&&<div className="welcome-screen"><div className="welcome-inner"><div className="welcome-check">✓</div><div className="welcome-label">IDENTITY VERIFIED</div><h2 className="welcome-title">Welcome in.</h2><p className="welcome-note">Preparing your command center…</p></div></div>}
+  </main>;
+}
