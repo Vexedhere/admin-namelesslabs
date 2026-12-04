@@ -49,7 +49,7 @@ export default function Home() {
         <h2 className="card-title">Sign in to continue</h2>
         <p className="card-sub">Enter your administrator credentials to access the Nameless Labs command center.</p>
         <form onSubmit={submit}>
-          <div className="form-field"><input id="identity" type="text" autoComplete="username" placeholder=" " required value={identity} onChange={e=>setIdentity(e.target.value)}/><label htmlFor="identity">Admin email or username</label></div>
+          <div className="form-field"><input id="identity" type="text" autoComplete="username" placeholder=" " required value={identity} onChange={e=>setIdentity(e.target.value)}/><label htmlFor="identity">Admin username</label></div>
           <div className="form-field"><input id="password" type={showPassword?"text":"password"} autoComplete="current-password" placeholder=" " required value={password} onChange={e=>setPassword(e.target.value)}/><label htmlFor="password">Password</label><button type="button" className="field-icon" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?"HIDE":"SHOW"}</button></div>
           <div className="form-options"><label className="remember"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember this device</label><button type="button" className="text-link" onClick={()=>setForgot(v=>!v)}>Forgot password?</button></div>
           {forgot&&<div className="login-error" role="status">Password recovery is managed by the workspace owner. Contact an existing Nameless Labs administrator to reset access.</div>}
