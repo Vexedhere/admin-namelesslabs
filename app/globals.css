@@ -26,3 +26,12 @@
 @media(max-width:900px){.login-shell{grid-template-columns:1fr;padding:30px 22px 44px;gap:42px}.brandline{margin-bottom:42px}.hero-title{font-size:clamp(42px,10vw,66px)}.hero-desc{font-size:13px}.copy-foot{display:none}.login-card{padding:29px;width:min(100%,480px)}}
 @media(max-width:520px){.login-shell{padding:24px 17px 34px;gap:30px}.brandline{margin-bottom:34px}.brand-mark{height:38px;width:38px}.hero-title{font-size:44px}.login-card{padding:25px 21px;border-radius:20px}.card-title{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Login motion + resilient responsive layout */
+.login-shell::before{content:"";position:absolute;inset:-22%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 28% 38%,rgba(124,86,255,.17),transparent 32%),radial-gradient(ellipse at 72% 64%,rgba(56,189,248,.09),transparent 30%);filter:blur(24px);animation:ambientDrift 18s ease-in-out infinite alternate}
+.rotating-line{display:inline-block;max-width:100%;color:#bba8ff;animation:lineReveal .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ambientDrift{0%{transform:translate3d(-3%,1%,0) rotate(-5deg) scale(.96)}100%{transform:translate3d(4%,-3%,0) rotate(6deg) scale(1.08)}}
+@keyframes lineReveal{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(max-width:900px){.login-shell{min-height:100svh;grid-template-columns:minmax(0,1fr);align-content:center;gap:34px;padding:34px 24px 58px}.login-copy{width:100%;max-width:620px;margin:0 auto}.login-side{width:100%}.brandline{margin-bottom:34px}.hero-title{font-size:clamp(42px,8vw,66px)}.copy-foot{display:none}}
+@media(max-width:520px){.login-shell{padding:25px 17px 38px;gap:28px}.brandline{margin-bottom:27px}.hero-title{font-size:clamp(38px,11vw,48px);line-height:1.04}.hero-desc{font-size:12px;line-height:1.65}.login-card{padding:24px 19px;width:100%;border-radius:19px}.form-options{gap:12px;flex-wrap:wrap}.card-sub{margin-bottom:22px}}
+@media(min-width:901px) and (max-height:760px){.login-shell{padding-top:30px;padding-bottom:55px}.brandline{margin-bottom:42px}.hero-title{font-size:clamp(42px,5vw,66px)}.login-card{padding:27px}}
