@@ -40,13 +40,14 @@ Deno.serve(async(req)=>{
  }
  if(action==="staff-create"){
   if(!owner)return reply({error:"Only owners can add staff."},403);
-  const name=String(body.username||"").trim(),password=String(body.password||""),newRole=String(body.role||"").trim().toUpperCase().replace(/\\s+/g,"_");
+  const name=String(body.username||"").trim(),password=String(body.password||""),newRole=String(body.role||"").trim().toUpperCase().replace(/\s+/g,"_");
   if(!/^[A-Za-z0-9._-]{3,32}$/.test(name))return reply({error:"Username must be 3–32 characters using letters, numbers, dots, underscores or hyphens."},400);
   if(newRole.length<2||newRole.length>32||!/^[A-Z][A-Z0-9_-]*$/.test(newRole)||["OWNER","FOUNDER"].includes(newRole))return reply({error:"Enter a valid custom role title (2–32 letters, numbers, spaces or hyphens)."},400);
   if(password.length<12||password.length>128)return reply({error:"Password must be 12–128 characters."},400);
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:Uint8Array.from(salt.match(/.{2}/g)!.map(x=>parseInt(x,16))),iterations:310000},key,256),hash=hex(new Uint8Array(bits));
-  const {data:lastStaff}=await s.from("nl_admin_staff").select("hierarchy_order").not("role","in","(OWNER,FOUNDER)").order("hierarchy_order",{ascending:false}).limit(1).maybeSingle();\n  const {error}=await s.from("nl_admin_staff").insert({username:name,role:newRole,hierarchy_order:(lastStaff?.hierarchy_order??10)+10,password_salt:salt,password_hash:hash,iterations:310000,enabled:true,created_by:username});
+  const {data:lastStaff}=await s.from("nl_admin_staff").select("hierarchy_order").not("role","in","(OWNER,FOUNDER)").order("hierarchy_order",{ascending:false}).limit(1).maybeSingle();
+  const {error}=await s.from("nl_admin_staff").insert({username:name,role:newRole,hierarchy_order:(lastStaff?.hierarchy_order??10)+10,password_salt:salt,password_hash:hash,iterations:310000,enabled:true,created_by:username});
   if(error)return reply({error:error.code==="23505"?"That username already exists.":"Could not create staff account."},error.code==="23505"?409:500);
   const {error:linkError}=await s.from("admin_accounts").upsert({username:name,password_hash:"managed-by-admin-console",role:"MANAGER",enabled:true},{onConflict:"username",ignoreDuplicates:true});
   if(linkError){await s.from("nl_admin_staff").delete().eq("username",name);return reply({error:"Could not link the account to the session service."},500);}
@@ -60,7 +61,7 @@ Deno.serve(async(req)=>{
   if(!targetRow)return reply({error:"Staff member not found."},404);
   if(["OWNER","FOUNDER"].includes(targetRow.role))return reply({error:"Owner and founder access cannot be changed here."},403);
   if(body.enabled!==undefined)updates.enabled=!!body.enabled;
-  if(body.role!==undefined){const next=String(body.role).trim().toUpperCase().replace(/\\s+/g,"_");if(next.length<2||next.length>32||!/^[A-Z][A-Z0-9_-]*$/.test(next)||["OWNER","FOUNDER"].includes(next))return reply({error:"Enter a valid custom role title."},400);updates.role=next;}
+  if(body.role!==undefined){const next=String(body.role).trim().toUpperCase().replace(/\s+/g,"_");if(next.length<2||next.length>32||!/^[A-Z][A-Z0-9_-]*$/.test(next)||["OWNER","FOUNDER"].includes(next))return reply({error:"Enter a valid custom role title."},400);updates.role=next;}
   const {error}=await s.from("nl_admin_staff").update(updates).eq("username",target);
   if(error)return reply({error:"Could not update staff member."},500);
   await audit(s,username,"staff_updated",target,null,{enabled:updates.enabled,role:updates.role});return reply({ok:true});
