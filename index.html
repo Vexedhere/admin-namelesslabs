@@ -1,179 +1,1460 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#09090b">
-<title>Nameless Labs — Command Center</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<style>
-:root{color-scheme:dark;--bg:#09090b;--panel:#111113;--panel2:#151518;--line:rgba(255,255,255,.085);--muted:#85858f;--text:#f4f4f5;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;--rose:#fb7185}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 78% -12%,rgba(124,58,237,.12),transparent 60%),radial-gradient(700px 420px at 4% 18%,rgba(59,130,246,.06),transparent 58%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-*{scrollbar-width:thin;scrollbar-color:#333 transparent}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 55%),var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.18)}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.panel-title{font-weight:650;letter-spacing:-.025em}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8d8d98;font-weight:700}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#19191d;color:#e4e4e7;transition:.18s}.btn:hover{background:#222228;border-color:#55515f;transform:translateY(-1px)}.btn.primary{background:#7c3aed;border-color:#7c3aed;color:white}.btn.primary:hover{background:#8b5cf6}.btn.ghost{background:transparent}.field{width:100%;background:#0c0c0f;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#f4f4f5;outline:none}.field:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:650}.pill.green{color:var(--green);background:#34d39912;border-color:#34d39930}.pill.amber{color:var(--amber);background:#fbbf2412;border-color:#fbbf2430}.pill.rose{color:var(--rose);background:#fb718512;border-color:#fb718530}.pill.violet{color:#c4b5fd;background:#a78bfa14;border-color:#a78bfa35}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px currentColor}.switch{appearance:none;width:36px;height:21px;border-radius:99px;background:#3f3f46;position:relative;transition:.2s;cursor:pointer;flex:none}.switch:before{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.switch:checked{background:#7c3aed}.switch:checked:before{transform:translateX(15px)}.spark{width:100%;height:34px;overflow:visible}.spark path{fill:none;stroke:#a78bfa;stroke-width:2;stroke-linecap:round}.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#a1a1aa;transition:.15s;text-decoration:none}.nav-item:hover,.nav-item.active{background:#ffffff0b;color:#fff}.nav-item.active{box-shadow:inset 2px 0 #a78bfa}.nav-item i{width:17px;height:17px}.metric{font-size:27px;letter-spacing:-.055em;font-weight:700}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#777782;font-weight:650;padding:12px 16px;border-bottom:1px solid var(--line)}td{padding:14px 16px;border-bottom:1px solid #ffffff0a;color:#d4d4d8;font-size:12px}tbody tr:hover{background:#ffffff06}tbody tr:last-child td{border-bottom:0}.progress{height:5px;border-radius:9px;background:#29292f;overflow:hidden}.progress>span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}.toast{position:fixed;right:22px;bottom:22px;z-index:100;background:#18181b;border:1px solid #ffffff20;border-radius:12px;padding:12px 16px;box-shadow:0 15px 40px #0009;opacity:0;transform:translateY(10px);pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translateY(0)}.skeleton{background:linear-gradient(90deg,#1a1a1f,#26262d,#1a1a1f);background-size:200% 100%;animation:shine 1.3s infinite;border-radius:7px}@keyframes shine{to{background-position:-200% 0}}.view{display:none}.view.active{display:block}.logline{display:grid;grid-template-columns:72px 8px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #ffffff0a;font:11px ui-monospace,monospace}.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(420px,100%);padding:30px}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#a78bfa,#6d28d9);display:grid;place-items:center;color:#fff;font-weight:850}.sidebar{width:248px;position:fixed;inset:0 auto 0 0;background:#0d0d10;border-right:1px solid var(--line);padding:20px 14px;z-index:30;display:flex;flex-direction:column;transition:width .2s}.main{margin-left:248px;min-height:100vh;transition:margin .2s}.topbar{height:68px;position:sticky;top:0;z-index:20;background:#09090bdc;backdrop-filter:blur(18px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.content{max-width:1600px;margin:auto;padding:28px}.collapsed .sidebar{width:76px}.collapsed .main{margin-left:76px}.collapsed .nav-label,.collapsed .side-brand,.collapsed .side-foot,.collapsed .workspace-label{display:none}.collapsed .nav-item{justify-content:center}.collapsed .nav-item i{width:20px;height:20px}.cmd{width:min(360px,34vw);display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;color:#777782;background:#111114}.cmd kbd{margin-left:auto;border:1px solid #ffffff20;border-radius:5px;padding:1px 5px;font:10px ui-monospace}.model-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.model-card{padding:16px}.model-card .model-name{font-size:16px;font-weight:700;letter-spacing:-.03em}.section{margin-top:26px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:13px}.tier-select{background:#17171b;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#ddd;font-size:11px}.mobile-menu{display:none}
-@media(max-width:1180px){.model-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.sidebar{width:76px;padding:16px 10px}.sidebar .nav-label,.sidebar .side-brand,.sidebar .side-foot,.sidebar .workspace-label{display:none}.sidebar .nav-item{justify-content:center}.main{margin-left:76px}.topbar{padding:0 14px}.content{padding:20px 14px}.cmd{width:auto;max-width:45vw}.cmd span{display:none}.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.metric{font-size:23px}}
-@media(max-width:480px){.kpi-grid{grid-template-columns:1fr 1fr;gap:8px}.panel{border-radius:13px}.model-grid{grid-template-columns:1fr}.topbar{height:60px}.content{padding:16px 10px}.topbar .range{display:none}.cmd{max-width:48vw}.logline{grid-template-columns:54px 7px 1fr}.logline .log-meta{display:none}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nameless Labs — Admin Console</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, sans-serif; background: #08090d; }
+    .glass { background: rgba(18,19,27,.84); backdrop-filter: blur(18px); }
+    .panel { background: #11131b; border: 1px solid rgba(255,255,255,.075); }
+    .muted { color: #85899b; }
+    .accent { color: #a78bfa; }
+    .accent-bg { background: #8b5cf6; }
+    .nav-active { background: rgba(139,92,246,.14); color: #c4b5fd; border: 1px solid rgba(139,92,246,.22); }
+    .field {
+      width: 100%; background: #0b0d14; color: #f4f4f5;
+      border: 1px solid #292c39; border-radius: 10px;
+      padding: 11px 13px; outline: none; transition: .2s;
+    }
+    .field:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.12); }
+    .btn {
+      border-radius: 10px; padding: 10px 14px; font-size: 13px;
+      font-weight: 600; transition: .2s; cursor: pointer;
+    }
+    .btn-primary { background: #8b5cf6; color: white; }
+    .btn-primary:hover { background: #7c3aed; transform: translateY(-1px); }
+    .btn-secondary { background: #202331; color: #e4e4e7; border: 1px solid #303342; }
+    .btn-secondary:hover { background: #2b2e3d; }
+    .btn-danger { background: rgba(239,68,68,.13); color: #fca5a5; border: 1px solid rgba(239,68,68,.2); }
+    .card { background: #11131b; border: 1px solid rgba(255,255,255,.075); border-radius: 15px; }
+    .fade { animation: fade .25s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .shake { animation: shake .35s ease; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60% { transform: translateX(-6px); }
+      40%,80% { transform: translateX(6px); }
+    }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 50% { opacity: .35; transform: scale(.85); } }
+    .scrollbar::-webkit-scrollbar { width: 5px; }
+    .scrollbar::-webkit-scrollbar-thumb { background: #303342; border-radius: 8px; }
+    .light body { background: #f4f5f9; color: #18181b; }
+    .light .panel, .light .card { background: white; border-color: #e5e7eb; }
+    .light .field { background: #f8fafc; color: #18181b; border-color: #d1d5db; }
+    .light .btn-secondary { background: #f1f2f6; color: #27272a; border-color: #e4e4e7; }
+    .light .text-white { color: #18181b !important; }
+    .light .text-zinc-300 { color: #52525b !important; }
+    .light .text-zinc-400 { color: #71717a !important; }
+    .light .text-zinc-500 { color: #71717a !important; }
+    .light .bg-\[\#08090d\] { background: #f4f5f9 !important; }
+    .light .bg-\[\#0b0d14\] { background: #f8fafc !important; }
+    .light .border-white\/5, .light .border-white\/10 { border-color: #e5e7eb !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
-<body>
-<section id="loginView" class="login">
- <form id="loginForm" class="panel login-card">
-  <div class="flex items-center gap-3 mb-8"><div class="brandmark">N</div><div><div class="font-bold tracking-tight text-base">Nameless Labs</div><div class="eyebrow">ADMIN COMMAND CENTER</div></div></div>
-  <div class="eyebrow mb-2">SECURE ACCESS</div><h1 class="text-3xl font-semibold tracking-tight mb-2">Welcome back.</h1><p class="muted mb-7">Sign in with your administrator credentials.</p>
-  <label class="block text-xs muted mb-2" for="username">Username</label><input class="field mb-4" id="username" autocomplete="username" placeholder="Administrator username" required>
-  <label class="block text-xs muted mb-2" for="password">Password</label><input class="field mb-4" id="password" type="password" autocomplete="current-password" placeholder="Password" required>
-  <div id="loginError" class="hidden text-rose-300 text-xs mb-3"></div><button class="btn primary w-full py-3" id="loginBtn">Sign in <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
-  <p class="muted text-xs mt-6">Protected admin session · automatically expires when inactive</p>
- </form>
-</section>
-<div id="appView" class="hidden">
- <aside class="sidebar">
-  <div class="flex items-center gap-3 px-2 mb-9"><div class="brandmark shrink-0">N</div><div class="side-brand"><div class="font-bold tracking-tight">Nameless Labs</div><div class="eyebrow">CONTROL PLANE</div></div></div>
-  <div class="workspace-label eyebrow px-3 mb-2">Workspace</div>
-  <nav class="space-y-1">
-   <a class="nav-item active" href="#overview" data-view="overview"><i data-lucide="layout-dashboard"></i><span class="nav-label">Overview</span></a>
-   <a class="nav-item" href="#users" data-view="users"><i data-lucide="users"></i><span class="nav-label">Users & tiers</span></a>
-   <a class="nav-item" href="#visitors" data-view="visitors"><i data-lucide="radar"></i><span class="nav-label">Live visitors</span></a>
-   <a class="nav-item" href="#models" data-view="models"><i data-lucide="workflow"></i><span class="nav-label">Model router</span></a>
-   <a class="nav-item" href="#usage" data-view="usage"><i data-lucide="chart-no-axes-combined"></i><span class="nav-label">Usage & quotas</span></a>
-   <a class="nav-item" href="#flags" data-view="flags"><i data-lucide="sliders-horizontal"></i><span class="nav-label">Feature flags</span></a>
-   <a class="nav-item" href="#logs" data-view="logs"><i data-lucide="terminal"></i><span class="nav-label">System logs</span></a>
-  </nav>
-  <div class="mt-auto side-foot"><div class="panel p-3 mb-3"><div class="flex items-center gap-2 text-xs font-semibold"><span class="dot"></span> Control plane online</div><div class="muted text-[10px] mt-1">Admin session protected</div></div><div class="flex items-center gap-2 px-2"><div class="brandmark !w-8 !h-8 text-xs" id="avatar">A</div><div class="min-w-0"><div class="text-xs font-semibold truncate" id="adminIdentity">Administrator</div><div class="muted text-[10px]">Workspace admin</div></div></div></div>
- </aside>
- <main class="main">
-  <header class="topbar">
-   <div class="flex items-center gap-3 min-w-0"><button class="btn ghost !p-2" id="collapseBtn" aria-label="Collapse sidebar"><i data-lucide="panel-left" class="w-4 h-4"></i></button><div class="cmd"><i data-lucide="search" class="w-4 h-4"></i><span>Search anything...</span><kbd>⌘ K</kbd></div></div>
-   <div class="flex items-center gap-3"><div class="range flex items-center gap-1 p-1 rounded-lg border border-white/10 bg-white/[.03]"><button class="px-2 py-1 text-[10px] rounded-md bg-white/10" data-range="1H">1H</button><button class="px-2 py-1 text-[10px] rounded-md text-zinc-500" data-range="24H">24H</button><button class="px-2 py-1 text-[10px] rounded-md text-zinc-500" data-range="7D">7D</button><button class="px-2 py-1 text-[10px] rounded-md text-zinc-500" data-range="30D">30D</button></div><span class="pill green"><span class="dot"></span><span class="hidden sm:inline">System</span> Operational</span><button class="btn !p-2" id="refresh"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button><button class="btn !p-2" id="logout" title="Sign out"><i data-lucide="log-out" class="w-4 h-4"></i></button></div>
-  </header>
-  <div class="content">
-   <section id="view-overview" class="view active">
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-7"><div><div class="eyebrow mb-2">SATURDAY / NOVEMBER 28, 2026</div><h1 class="text-3xl sm:text-4xl font-semibold tracking-[-.055em]">System overview<span class="text-violet-400">.</span></h1><p class="muted mt-2">A real-time view of your Nameless Labs AI workspace.</p></div><div class="flex gap-2"><span class="pill">Production</span><span class="pill violet">V5.2</span></div></div>
-    <div class="kpi-grid">
-     <article class="panel p-4"><div class="flex justify-between items-center"><span class="muted text-xs">Active users</span><i data-lucide="users" class="w-4 h-4 text-violet-300"></i></div><div class="metric mono mt-3" id="activeUsers">—</div><div class="flex gap-3 mt-2 text-[10px]"><span class="text-zinc-400">Free <b id="freeUsers" class="text-zinc-200">—</b></span><span class="text-violet-300">Paid <b id="paidUsers">—</b></span></div><svg class="spark mt-3" viewBox="0 0 180 34"><path d="M2 26 C18 24 20 12 37 18 S59 27 76 15 S103 18 119 9 S147 19 178 3"/></svg></article>
-     <article class="panel p-4"><div class="flex justify-between items-center"><span class="muted text-xs">3-hour pool requests</span><i data-lucide="activity" class="w-4 h-4 text-emerald-300"></i></div><div class="metric mono mt-3">—</div><div class="muted text-[10px] mt-2">Usage telemetry not connected</div><svg class="spark mt-3" viewBox="0 0 180 34"><path d="M2 27 C20 23 24 28 41 17 S68 21 83 12 S108 20 126 8 S153 12 178 4"/></svg></article>
-     <article class="panel p-4"><div class="flex justify-between items-center"><span class="muted text-xs">API cost / revenue</span><i data-lucide="wallet" class="w-4 h-4 text-amber-300"></i></div><div class="metric mono mt-3">₹ —</div><div class="muted text-[10px] mt-2">Billing telemetry not connected</div><svg class="spark mt-3" viewBox="0 0 180 34"><path d="M2 8 C20 12 27 25 43 19 S66 12 82 21 S108 10 124 16 S151 7 178 5"/></svg></article>
-     <article class="panel p-4"><div class="flex justify-between items-center"><span class="muted text-xs">Average latency</span><i data-lucide="gauge" class="w-4 h-4 text-sky-300"></i></div><div class="metric mono mt-3">— <span class="text-sm text-zinc-500">ms</span></div><div class="muted text-[10px] mt-2">Model telemetry not connected</div><svg class="spark mt-3" viewBox="0 0 180 34"><path d="M2 17 C18 7 29 22 44 14 S67 8 83 17 S110 23 127 12 S151 16 178 6"/></svg></article>
-    </div>
-    <div class="section"><div class="section-head"><div><div class="eyebrow">INFERENCE LAYER</div><h2 class="text-xl font-semibold tracking-tight mt-1">Model control</h2></div><button class="btn text-xs" data-go="models">Manage router <i data-lucide="arrow-up-right" class="w-3 h-3"></i></button></div><div id="overviewModels" class="model-grid"></div></div>
-    <div class="section"><div class="section-head"><div><div class="eyebrow">MEMBERSHIP</div><h2 class="text-xl font-semibold tracking-tight mt-1">User activity</h2></div><button class="btn text-xs" data-go="users">View all users <i data-lucide="arrow-up-right" class="w-3 h-3"></i></button></div><div class="panel"><div class="panel-head"><div class="panel-title">Recently registered accounts</div><span class="pill" id="userCount">Loading</span></div><div class="table-wrap"><table><thead><tr><th>Account</th><th>Tier</th><th>Joined</th><th>Status</th></tr></thead><tbody id="recentRows"><tr><td colspan="4"><div class="skeleton h-5 w-full"></div></td></tr></tbody></table></div></div></div>
-   </section>
-   <section id="view-users" class="view">
-    <div class="mb-6"><div class="eyebrow">IDENTITY & ACCESS</div><h1 class="text-3xl font-semibold tracking-tight mt-2">Users & tiers</h1><p class="muted mt-2">Manage membership access for registered NamelessAI accounts.</p></div>
-    <div class="panel"><div class="panel-head"><div><div class="panel-title">All accounts</div><div class="muted text-xs mt-1">Tier changes are saved through the existing admin API.</div></div><span class="pill" id="allUserCount">— accounts</span></div><div class="p-4 flex flex-wrap gap-2"><input class="field max-w-sm" id="userSearch" placeholder="Search email or username..."><select class="field max-w-[180px]" id="tierFilter"><option value="">All tiers</option><option value="FREE">Free</option><option value="BASE">Base · ₹399</option><option value="PLUS">Plus · ₹879</option><option value="PRO">Pro · ₹1,799</option></select></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Tier</th><th>3h image pool</th><th>Joined</th><th>Account</th><th>Change tier</th></tr></thead><tbody id="userRows"><tr><td colspan="6" class="muted text-center py-8">Loading accounts...</td></tr></tbody></table></div></div>
-   </section>
-   <section id="view-visitors" class="view">
-    <div class="mb-6"><div class="eyebrow">LIVE PRESENCE</div><h1 class="text-3xl font-semibold tracking-tight mt-2">Visitors & sessions</h1><p class="muted mt-2">Registered members and anonymous visitors, their current page, activity and session controls.</p></div>
-    <div class="kpi-grid mb-4"><article class="panel p-4"><div class="muted text-xs">Active sessions</div><div class="metric mono mt-3" id="visitorActive">—</div></article><article class="panel p-4"><div class="muted text-xs">Signed in</div><div class="metric mono mt-3" id="visitorMembers">—</div></article><article class="panel p-4"><div class="muted text-xs">Guests</div><div class="metric mono mt-3" id="visitorGuests">—</div></article><article class="panel p-4"><div class="muted text-xs">Kicked</div><div class="metric mono mt-3" id="visitorKicked">—</div></article></div>
-    <div class="panel"><div class="panel-head"><div class="panel-title">Live visitor feed</div><span class="pill green">Auto refresh · 15s</span></div><div class="p-4 flex gap-2"><input class="field max-w-sm" id="visitorSearch" placeholder="Search visitor, page or activity..."><select class="field max-w-[180px]" id="visitorFilter"><option value="ALL">All sessions</option><option value="MEMBER">Signed in</option><option value="GUEST">Guests</option><option value="ACTIVE">Active now</option><option value="KICKED">Kicked</option></select></div><div class="table-wrap"><table><thead><tr><th>Visitor</th><th>Current page</th><th>Activity</th><th>Last seen</th><th>Session</th></tr></thead><tbody id="visitorRows"><tr><td colspan="5" class="muted text-center py-8">Loading...</td></tr></tbody></table></div></div>
-   </section>
-   <section id="view-models" class="view">
-    <div class="mb-6"><div class="eyebrow">INFERENCE ROUTING</div><h1 class="text-3xl font-semibold tracking-tight mt-2">Model router</h1><p class="muted mt-2">Control model availability and tier access. Changes shown here are local until a model-control API is configured.</p></div><div id="modelsGrid" class="model-grid"></div>
-   </section>
-   <section id="view-usage" class="view">
-    <div class="mb-6"><div class="eyebrow">CAPACITY & COST</div><h1 class="text-3xl font-semibold tracking-tight mt-2">Usage & quotas</h1><p class="muted mt-2">Quota telemetry is awaiting a server-side usage endpoint.</p></div>
-    <div class="kpi-grid"><div class="panel p-5"><div class="muted text-xs">Image generations · 3h</div><div class="metric mono mt-3">—</div><div class="muted text-xs mt-2">No usage source configured</div></div><div class="panel p-5"><div class="muted text-xs">Text requests · 3h</div><div class="metric mono mt-3">—</div><div class="muted text-xs mt-2">No usage source configured</div></div><div class="panel p-5"><div class="muted text-xs">Tokens processed</div><div class="metric mono mt-3">—</div><div class="muted text-xs mt-2">No usage source configured</div></div><div class="panel p-5"><div class="muted text-xs">Estimated spend</div><div class="metric mono mt-3">₹ —</div><div class="muted text-xs mt-2">No billing source configured</div></div></div>
-    <div class="panel mt-4 p-5"><div class="panel-title">Quota configuration</div><p class="muted text-xs mt-2">The product limits you supplied are displayed as policy targets. Per-user consumption and reset actions require a protected quota RPC.</p><div class="grid sm:grid-cols-3 gap-3 mt-5"><div class="rounded-xl border border-white/10 p-4"><div class="muted text-xs">Free</div><div class="metric mono mt-2">5</div><div class="muted text-xs">images / 3 hours</div></div><div class="rounded-xl border border-white/10 p-4"><div class="muted text-xs">Base · ₹399</div><div class="metric mono mt-2">20</div><div class="muted text-xs">images / 3 hours</div></div><div class="rounded-xl border border-white/10 p-4"><div class="muted text-xs">Plus / Pro</div><div class="metric mono mt-2">100</div><div class="muted text-xs">images / 3 hours</div></div></div></div>
-   </section>
-   <section id="view-flags" class="view">
-    <div class="mb-6"><div class="eyebrow">RUNTIME CONFIGURATION</div><h1 class="text-3xl font-semibold tracking-tight mt-2">Feature flags</h1><p class="muted mt-2">Local preview controls. These do not change production until backed by an admin configuration endpoint.</p></div>
-    <div class="panel"><div class="panel-head"><div class="panel-title">Global features</div><span class="pill amber">Preview only</span></div><div id="flagList" class="divide-y divide-white/5"></div><div class="p-5 border-t border-white/10"><div class="font-semibold text-sm">Live site announcement</div><p class="muted text-xs mt-1 mb-4">Publishes through the existing announcements API.</p><form id="announcementForm" class="space-y-3"><input class="field" id="announcementTitle" maxlength="120" placeholder="Announcement headline" required><select class="field" id="announcementCategory"><option value="UPDATE">Product update</option><option value="FEATURE">New feature</option><option value="MAINTENANCE">Maintenance</option><option value="IMPORTANT">Important notice</option></select><textarea class="field min-h-28" id="announcementBody" maxlength="5000" placeholder="Write an update for NamelessAI users..." required></textarea><button class="btn primary" id="publishAnnouncement">Publish announcement <i data-lucide="send" class="w-3 h-3"></i></button></form></div></div>
-   </section>
-   <section id="view-logs" class="view">
-    <div class="mb-6"><div class="eyebrow">OBSERVABILITY</div><h1 class="text-3xl font-semibold tracking-tight mt-2">System logs</h1><p class="muted mt-2">Live log streaming requires a server-side audit/events endpoint.</p></div>
-    <div class="panel"><div class="panel-head"><div><div class="panel-title">Activity stream</div><div class="muted text-xs mt-1">No fabricated events — waiting for log source.</div></div><div class="flex gap-1" id="severityFilters"><button class="pill violet" data-severity="ALL">All</button><button class="pill" data-severity="INFO">Info</button><button class="pill" data-severity="WARN">Warn</button><button class="pill" data-severity="ERROR">Error</button></div></div><div class="p-5"><div class="flex items-center gap-2 muted text-xs"><span class="dot" style="background:#fbbf24;color:#fbbf24"></span> Event stream not connected</div><div class="muted text-xs mt-3">Connect a protected system-log endpoint to display model routing, rate limits, quota resets, and request failures here.</div></div></div>
-   </section>
-   <footer class="muted text-[10px] mt-10 flex justify-between"><span>NAMELESS LABS · ADMIN CONTROL PLANE</span><span class="mono">SECURE SESSION</span></footer>
-  </div>
- </main>
-</div>
-<div id="personDrawer" class="hidden fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm"><div class="absolute inset-y-0 right-0 w-full max-w-2xl overflow-y-auto border-l border-white/10 bg-[#0d0d10] shadow-2xl"><div id="personContent" class="p-6"></div></div></div>
-<div id="toast" class="toast"></div>
-<script>
-(function(){
-const endpoint="https://nzaelikbjumaidaombmp.supabase.co/functions/v1/admin-console";
-const apiKey="sb_publishable_IupVMhCmigAk4n5bTbRrjg_Fr05v-HE";
-let token=sessionStorage.getItem("nl_admin_session")||"",data={users:[],payments:[],announcements:[]},adminName="",toastTimer;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const date=s=>s?new Date(s).toLocaleDateString():"—";
-function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2800)}
-async function call(action,payload={},auth=true){const r=await fetch(endpoint,{method:"POST",headers:Object.assign({"Content-Type":"application/json","apikey":apiKey},auth&&token?{"x-admin-session":token}:{}),body:JSON.stringify(Object.assign({action},payload))});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||"Request failed ("+r.status+")");return j}
-function showLogin(){token="";sessionStorage.removeItem("nl_admin_session");$("appView").classList.add("hidden");$("loginView").classList.remove("hidden")}
-function showApp(j={}){adminName=j.username||adminName||"Administrator";$("adminIdentity").textContent=adminName;$("avatar").textContent=adminName.charAt(0).toUpperCase();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden")}
-const models=[["Pulse","Fast general-purpose responses","1.2M","42"],["Lyric","Creative writing and reasoning","840K","68"],["Vega","Vision and multimodal tasks","620K","—"],["Aether","Long-context intelligence","1.8M","—"],["Quasar","Advanced reasoning engine","2.4M","—"]];
-function modelMarkup(m,i){return '<article class="panel model-card"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="dot" style="background:#71717a;color:#71717a"></span><span class="model-name">'+m[0]+'</span></div><span class="pill">Unwired</span></div><p class="muted text-[11px] mt-2">'+m[1]+'</p><div class="grid grid-cols-2 gap-3 mt-5"><div><div class="eyebrow">Latency</div><div class="mono text-sm mt-1">— ms</div></div><div><div class="eyebrow">Tokens</div><div class="mono text-sm mt-1">—</div></div></div><div class="flex items-center justify-between mt-5 pt-4 border-t border-white/10"><span class="text-xs text-zinc-400">Enabled</span><input class="switch" type="checkbox" data-model="'+i+'" aria-label="Toggle '+m[0]+'" checked></div><div class="flex items-center justify-between mt-3"><span class="text-xs text-zinc-400">Tier access</span><select class="tier-select" data-model-tier="'+i+'"><option>Free</option><option>Base</option><option>Plus</option><option>Pro</option></select></div></article>'}
-function renderModels(){$("overviewModels").innerHTML=models.map(modelMarkup).join("");$("modelsGrid").innerHTML=models.map(modelMarkup).join("")}
-function tierPill(t){let x=(t||"FREE").toUpperCase();return '<span class="pill '+(x==="FREE"?"": "violet")+'">'+esc(x)+'</span>'}
-function quota(t){let x=(t||"FREE").toUpperCase();return x==="FREE"?5:x==="BASE"?20:100}
-function renderUsers(){
- const q=($("userSearch")?.value||"").toLowerCase(),f=$("tierFilter")?.value||"";
- const users=(data.users||[]).filter(x=>(!q||((x.display_name||"")+" "+(x.email||"")).toLowerCase().includes(q))&&(!f||(x.tier||"FREE").toUpperCase()===f));
- const rows=users.map(x=>{const t=(x.tier||"FREE").toUpperCase(),limit=quota(t);return '<tr><td><button class="font-semibold text-zinc-100 hover:text-violet-300 text-left" data-inspect-user="'+esc(x.id)+'">'+esc(x.display_name||"Unnamed member")+'</button><div class="muted text-[10px] mt-1">'+esc(x.email)+'</div></td><td>'+tierPill(t)+'</td><td><div class="flex items-center gap-2 min-w-36"><div class="progress flex-1"><span style="width:0%"></span></div><span class="mono text-[10px] text-zinc-500">— / '+limit+'</span></div></td><td>'+date(x.created_at)+'</td><td><span class="pill '+(x.banned?"rose":"green")+'">'+(x.banned?"Suspended":"Active")+'</span></td><td><select class="tier-select" data-tier="'+esc(x.id)+'"><option value="">Change tier…</option><option value="FREE">Free</option><option value="BASE">Base · ₹399</option><option value="PLUS">Plus · ₹879</option><option value="PRO">Pro · ₹1,799</option></select></td></tr>'}).join("");
- $("userRows").innerHTML=rows||'<tr><td colspan="6" class="muted text-center py-10">No matching accounts.</td></tr>';
- $("allUserCount").textContent=users.length+" accounts";$("userCount").textContent=(data.users||[]).length+" accounts";
- $("recentRows").innerHTML=(data.users||[]).slice(0,6).map(x=>'<tr><td><div class="font-semibold">'+esc(x.display_name||"Unnamed member")+'</div><div class="muted text-[10px]">'+esc(x.email)+'</div></td><td>'+tierPill(x.tier)+'</td><td>'+date(x.created_at)+'</td><td><span class="pill '+(x.banned?"rose":"green")+'">'+(x.banned?"Suspended":"Active")+'</span></td></tr>').join("")||'<tr><td colspan="4" class="muted text-center py-8">No accounts found.</td></tr>';
- const paid=(data.users||[]).filter(x=>(x.tier||"FREE").toUpperCase()!=="FREE").length;
- $("activeUsers").textContent=(data.users||[]).filter(x=>!x.banned).length;$("freeUsers").textContent=(data.users||[]).length-paid;$("paidUsers").textContent=paid;
-}
 
-function activeVisitor(v){return !v.kicked&&(Date.now()-new Date(v.last_seen).getTime())<120000}
-function renderVisitors(){
- const all=data.visitors||[],q=($("visitorSearch")?.value||"").toLowerCase(),f=$("visitorFilter")?.value||"ALL";
- $("visitorActive").textContent=all.filter(activeVisitor).length;$("visitorMembers").textContent=all.filter(v=>v.user_id).length;$("visitorGuests").textContent=all.filter(v=>!v.user_id).length;$("visitorKicked").textContent=all.filter(v=>v.kicked).length;
- const rows=all.filter(v=>{const hay=[v.display_name,v.current_path,v.current_activity,v.user_agent].join(" ").toLowerCase();return (!q||hay.includes(q))&&(f==="ALL"||(f==="MEMBER"&&!!v.user_id)||(f==="GUEST"&&!v.user_id)||(f==="ACTIVE"&&activeVisitor(v))||(f==="KICKED"&&v.kicked));}).map(v=>'<tr><td><button class="font-semibold hover:text-violet-300" data-inspect-session="'+esc(v.session_id)+'">'+esc(v.display_name||"Guest")+'</button><div class="muted text-[10px]">'+(v.user_id?"Signed-in":"Anonymous")+'</div></td><td class="mono">'+esc(v.current_path||"/")+'</td><td><span class="pill violet">'+esc(v.current_activity||"Browsing")+'</span></td><td><span class="pill '+(activeVisitor(v)?"green":v.kicked?"rose":"")+'">'+(activeVisitor(v)?"Online":v.kicked?"Kicked":"Away")+'</span><div class="muted text-[10px]">'+new Date(v.last_seen).toLocaleString()+'</div></td><td><button class="btn !py-1 !px-2" data-inspect-session="'+esc(v.session_id)+'">Inspect</button></td></tr>').join("");
- $("visitorRows").innerHTML=rows||'<tr><td colspan="5" class="muted text-center py-8">No matching sessions.</td></tr>';
-}
-async function inspectSession(id,byUser=false){
- try{
-  const j=await call("person-detail",byUser?{user_id:id}:{session_id:id}),v=j.visitor||(j.sessions||[])[0]||{},p=j.profile||{},uid=p.id||v.user_id||"",email=p.email||j.auth_user?.email||"";
-  const chats=(j.chats||[]).map(c=>{const msgs=Array.isArray(c.messages)?c.messages:[];const transcript=msgs.map(m=>'<div class="rounded-lg border border-white/5 bg-black/20 p-3 mb-2"><div class="eyebrow mb-1">'+esc(m.role||"message")+'</div><div class="text-xs leading-5 whitespace-pre-wrap break-words">'+esc(typeof m.content==="string"?m.content:typeof m.text==="string"?m.text:JSON.stringify(m.content??m.text??""))+'</div></div>').join("");return '<details class="border-b border-white/5 py-3"><summary class="cursor-pointer list-none flex items-center justify-between gap-3"><span class="min-w-0"><b class="text-sm">'+esc(c.title||"Untitled chat")+'</b><span class="muted text-[10px] block mt-1">'+esc(c.model||"NamelessAI")+' · '+msgs.length+' messages</span></span><span class="muted text-[10px] shrink-0">'+(c.updated_at?new Date(c.updated_at).toLocaleString():"")+'</span></summary><div class="mt-3 max-h-80 overflow-y-auto pr-1">'+(transcript||'<p class="muted text-xs">This chat has no messages.</p>')+'</div></details>'}).join("")||'<p class="muted text-xs">No saved chats yet. Chats created after cloud history was enabled will appear here.</p>';
-  const sessions=(j.sessions||[]).map(t=>'<div class="border-b border-white/5 py-2 text-xs"><span class="mono">'+esc(t.current_path||"/")+'</span> · '+esc(t.current_activity||"Browsing")+' <span class="muted float-right">'+new Date(t.last_seen).toLocaleString()+'</span></div>').join("");
-  $("personContent").innerHTML='<div class="flex justify-between gap-3"><div><div class="eyebrow">VISITOR PROFILE</div><h2 class="text-2xl font-semibold mt-2">'+esc(p.display_name||v.display_name||"Guest")+'</h2><p class="muted text-xs mt-1">'+esc(email||"Anonymous visitor")+'</p></div><button class="btn" data-close-person>Close ✕</button></div>'+
-   '<div class="grid grid-cols-2 gap-2 mt-5">'+[['Tier',p.tier||"GUEST"],['Rank',j.moderation?.rank||"User"],['Account',p.banned?"Banned":p.id?"Active":"Guest"],['Last seen',v.last_seen?new Date(v.last_seen).toLocaleString():"—"]].map(x=>'<div class="panel p-3"><div class="eyebrow">'+x[0]+'</div><div class="font-semibold mt-2 text-sm">'+esc(x[1])+'</div></div>').join("")+'</div>'+
-   '<div class="panel p-4 mt-4"><div class="panel-title mb-3">What they are doing</div><div class="text-sm">Page: <span class="mono">'+esc(v.current_path||"—")+'</span></div><div class="text-sm mt-2">Activity: '+esc(v.current_activity||"Browsing")+'</div><div class="muted text-xs mt-2 break-all">'+esc(v.user_agent||"")+'</div></div>'+
-   '<div class="panel p-4 mt-4"><div class="panel-title mb-3">Actions</div><div class="grid grid-cols-2 gap-2">'+(uid?'<button class="btn" data-act="ban" data-user="'+uid+'" data-banned="'+(!p.banned)+'">'+(p.banned?"Unban":"Ban account")+'</button><button class="btn" data-act="mute" data-user="'+uid+'">Mute 1 hour</button><button class="btn" data-act="rank" data-user="'+uid+'">Change rank</button><button class="btn" data-act="tier" data-user="'+uid+'">Change tier</button>':'')+(v.session_id&&!v.kicked?'<button class="btn !text-rose-300" data-act="kick" data-session="'+v.session_id+'">Kick session</button>':v.session_id&&v.kicked?'<button class="btn !text-emerald-300" data-act="unkick" data-session="'+v.session_id+'">Unkick / restore session</button>':'')+(v.ip_digest?'<button class="btn !text-rose-300" data-act="ip" data-digest="'+v.ip_digest+'">Restrict IP fingerprint</button>':'')+'</div></div>'+
+<body class="text-white">
+  <div id="root"></div>
 
-   '<div class="panel p-4 mt-4"><div class="panel-title mb-3">Recent sessions</div>'+(sessions||'<p class="muted text-xs">No other sessions.</p>')+'</div><div class="panel p-4 mt-4"><div class="flex items-center justify-between mb-3"><div class="panel-title">Chat history</div><span class="pill violet">'+(j.chats||[]).length+' chats</span></div>'+chats+'</div>';
-  $("personDrawer").classList.remove("hidden");
- }catch(e){toast(e.message)}
-}
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
 
-function renderFlags(){const flags=[["Image Generation","Allow image generation requests"],["File Uploads","Enable document and media uploads"],["Web Search","Allow external web search"],["Maintenance Mode","Show maintenance state to users"]];$("flagList").innerHTML=flags.map((f,i)=>'<div class="flex items-center justify-between gap-4 p-5"><div><div class="font-semibold text-sm">'+f[0]+'</div><div class="muted text-xs mt-1">'+f[1]+'</div></div><input type="checkbox" class="switch" data-flag="'+i+'" '+(i===3?"":"checked")+' aria-label="'+f[0]+'"></div>').join("")}
-async function load(silent=false){try{const j=await call("overview");data=j;showApp(j);renderUsers();renderVisitors();$("paymentCount")&&($("paymentCount").textContent=(data.payments||[]).length+" submissions");if(!silent)toast("Account data refreshed")}catch(e){toast(e.message);if(/session|sign in|unauthorized/i.test(e.message))showLogin()}}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginError").classList.add("hidden");try{const j=await call("login",{username:$("username").value.trim(),password:$("password").value},false);token=j.token;sessionStorage.setItem("nl_admin_session",token);adminName=j.username;$("password").value="";showApp(j);await load()}catch(err){$("loginError").textContent=err.message;$("loginError").classList.remove("hidden")}finally{$("loginBtn").disabled=false}});
-function navigate(view){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("view-"+view)?.classList.add("active");document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===view));if(view==="users")renderUsers();window.location.hash=view}
-document.querySelectorAll(".nav-item").forEach(n=>n.addEventListener("click",e=>{e.preventDefault();navigate(n.dataset.view)}));
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
-$("collapseBtn").addEventListener("click",()=>$("appView").classList.toggle("collapsed"));
-$("refresh").addEventListener("click",load);
-$("logout").addEventListener("click",async()=>{try{await call("logout")}catch(e){}showLogin()});
-$("userSearch").addEventListener("input",renderUsers);$("tierFilter").addEventListener("change",renderUsers);$("visitorSearch").addEventListener("input",renderVisitors);$("visitorFilter").addEventListener("change",renderVisitors);$("personDrawer").addEventListener("click",e=>{if(e.target.id==="personDrawer"||e.target.closest("[data-close-person]"))$("personDrawer").classList.add("hidden");});
+    // --------------------------------------------------
+    // CONFIGURATION
+    // --------------------------------------------------
 
-document.addEventListener("click",async e=>{
- const person=e.target.closest("[data-inspect-user]");if(person){inspectSession(person.dataset.inspectUser,true);return}
- const inspect=e.target.closest("[data-inspect-session]");if(inspect){inspectSession(inspect.dataset.inspectSession);return}
- const a=e.target.closest("[data-act]");if(!a)return;
- const act=a.dataset.act,u=a.dataset.user;
- try{
-  if(act==="ban"){if(!confirm("Change this account ban status?"))return;await call("set-ban",{user_id:u,banned:a.dataset.banned==="true",reason:"Admin action"});toast("Account status updated");await load();await inspectSession(u,true);}
-  if(act==="kick"){if(!confirm("Kick this browser session?"))return;await call("kick-session",{session_id:a.dataset.session,reason:"Kicked by administrator"});toast("Session kicked");await load();$("personDrawer").classList.add("hidden");}
-  if(act==="unkick"){if(!confirm("Restore this browser session? It will be allowed to access NamelessAI again."))return;await call("unkick-session",{session_id:a.dataset.session});toast("Session restored");await load();await inspectSession(a.dataset.session); }
-  if(act==="mute"){await call("mute-user",{user_id:u,minutes:60,reason:"Muted by administrator"});toast("User muted for one hour");}
-  if(act==="rank"){const rank=prompt("Rank: Owner, Admin, Moderator, Premium, User","User");if(rank){await call("set-rank",{user_id:u,rank});toast("Rank updated");}}
-  if(act==="tier"){const tier=prompt("Tier: FREE, BASE, PLUS, PRO","FREE");if(tier){await call("set-tier",{user_id:u,tier});toast("Tier updated");await load();}}
-  if(act==="ip"){if(!confirm("Restrict this network fingerprint for 24 hours? Other people on the same network may also be affected."))return;await call("restrict-ip",{ip_digest:a.dataset.digest,hours:24,reason:"Admin network restriction"});toast("Network restricted");}
- }catch(err){toast(err.message)}
-});
+    const SEED_HASHES = {
+      Chethan: "5853a5829ebf3a0eb21f5383edf28928cb78f67796fddce30b31e70b4dd451f1",
+      Shoaib: "13d7173c7be114cf9e1b2e7bd728fbc395618e2610e330bfd7ae3cf8913c6bed",
+      Itadmin: "c2bbcef8bf1d63510af336f2ef52e647a621ea3f9c7b8921cbb2ed4052e5fe8d"
+    };
 
-document.addEventListener("change",async e=>{const id=e.target.dataset.tier;if(id&&!e.target.value)return;if(id){const old=(data.users||[]).find(u=>String(u.id)===String(id));const previous=old?.tier||"FREE";try{await call("set-tier",{user_id:id,tier:e.target.value});toast("Membership tier updated");await load()}catch(err){e.target.value=previous;toast(err.message)}}else if(e.target.dataset.model!==undefined){toast("Model routing API is not configured — preview only")}else if(e.target.dataset.modelTier!==undefined){toast("Model tier routing API is not configured — preview only")}else if(e.target.dataset.flag!==undefined){toast("Feature flag API is not configured — preview only")}});
-$("announcementForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("publishAnnouncement");b.disabled=true;try{await call("announcement-create",{title:$("announcementTitle").value,body:$("announcementBody").value,category:$("announcementCategory").value});e.target.reset();toast("Announcement published");await load()}catch(err){toast(err.message)}finally{b.disabled=false}});
-document.querySelectorAll("[data-range]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-range]").forEach(x=>{x.classList.remove("bg-white/10","text-zinc-100");x.classList.add("text-zinc-500")});b.classList.add("bg-white/10","text-zinc-100");b.classList.remove("text-zinc-500");toast("Range filter selected — telemetry source required")}));
-$("severityFilters").addEventListener("click",e=>{const b=e.target.closest("[data-severity]");if(!b)return;document.querySelectorAll("[data-severity]").forEach(x=>x.classList.toggle("violet",x===b));toast("Log stream is not connected")});
-document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();const q=prompt("Go to: overview, users, models, usage, flags, logs");if(q&&["overview","users","models","usage","flags","logs"].includes(q.toLowerCase()))navigate(q.toLowerCase())}});
-renderModels();renderFlags();
-if(window.lucide)lucide.createIcons();
-if(token){showApp();load();setInterval(()=>{if(token&&!document.hidden)load(true)},15000)}else showLogin();
-})();
-</script>
-</body></html>
+    const STAFF_SEED = [
+      { username: "Chethan", name: "Chethan", role: "FOUNDER", hash: SEED_HASHES.Chethan, forceChange: false, active: true },
+      { username: "Shoaib", name: "Shoaib", role: "CEO", hash: SEED_HASHES.Shoaib, forceChange: false, active: true },
+      { username: "Itadmin", name: "IT Admin", role: "IT_ADMIN", hash: SEED_HASHES.Itadmin, forceChange: false, active: true }
+    ];
+
+    const PERMISSIONS = {
+      FOUNDER: ["overview","staff","tasks","moderation","audit","settings","broadcasts"],
+      CEO: ["overview","staff","tasks","moderation","audit","broadcasts"],
+      IT_ADMIN: ["overview","tasks","moderation","audit"]
+    };
+
+    const NAV = [
+      { id: "overview", label: "Overview", icon: "◫" },
+      { id: "staff", label: "Staff & Access", icon: "♙" },
+      { id: "tasks", label: "Task Center", icon: "▤" },
+      { id: "moderation", label: "Moderation", icon: "⌁" },
+      { id: "broadcasts", label: "Announcements", icon: "◉" },
+      { id: "audit", label: "Audit Logs", icon: "≡" },
+      { id: "settings", label: "Settings", icon: "⚙" }
+    ];
+
+    const STORE = {
+      staff: "nl_admin_staff_v1",
+      visitors: "nl_admin_visitors_v1",
+      tasks: "nl_admin_tasks_v1",
+      logs: "nl_admin_logs_v1",
+      broadcasts: "nl_admin_broadcasts_v1",
+      moderation: "nl_admin_moderation_v1",
+      settings: "nl_admin_settings_v1"
+    };
+
+    const getStore = (key, fallback) => {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const setStore = (key, value) => {
+      localStorage.setItem(key, JSON.stringify(value));
+    };
+
+    const makeId = () => Math.random().toString(36).slice(2, 10);
+
+    async function sha256(value) {
+      const bytes = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(digest)]
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function seedVisitors() {
+      const names = [
+        "Alex Morgan","Jordan Lee","Taylor Smith","Morgan Reed","Jamie Park",
+        "Casey Brown","Riley James","Avery Wilson","Cameron Davis","Skyler White",
+        "Drew Martin","Robin Clark","Sam Walker","Charlie Hall","Elliot Young",
+        "Harper King","Logan Scott","Quinn Green","Blake Adams","Parker Hill",
+        "Reese Baker","Rowan Carter","Emerson Gray","Finley Brooks","Dakota Price",
+        "Kendall Ward","Payton Bell","Sage Cooper","River Evans","Phoenix Ross",
+        "Arden Murphy","Remy Cook","Lennon Bailey","Micah Kelly","Shiloh Rivera",
+        "Noah Bennett","Mila Turner","Aiden Collins","Zoe Edwards","Lucas Stewart",
+        "Ivy Morris","Ethan Rogers","Luna Peterson","Mason Gray","Aria Hughes",
+        "Leo Flores","Nora Powell","Ezra Long","Maya Patterson","Owen Hughes"
+      ];
+
+      return names.map((name, index) => ({
+        id: "visitor_" + index,
+        name,
+        email: name.toLowerCase().replace(" ", ".") + "@example.com",
+        status: index % 13 === 0 ? "Flagged" : index % 7 === 0 ? "Restricted" : "Active",
+        joined: new Date(Date.now() - index * 3600000 * 7).toISOString(),
+        plan: ["Free","Base","Plus","Pro"][index % 4],
+        activity: Math.floor(Math.random() * 90) + 1
+      }));
+    }
+
+    function initialTasks() {
+      return [
+        { id: makeId(), title: "Review platform health", description: "Check the latest system status and logs.", assignee: "Chethan", priority: "High", status: "In Progress", created: new Date().toISOString() },
+        { id: makeId(), title: "Verify announcement delivery", description: "Check the admin announcement workflow.", assignee: "Shoaib", priority: "Medium", status: "Todo", created: new Date().toISOString() },
+        { id: makeId(), title: "Review moderation queue", description: "Review flagged demo accounts.", assignee: "Itadmin", priority: "Low", status: "Todo", created: new Date().toISOString() }
+      ];
+    }
+
+    function initialize() {
+      if (!localStorage.getItem(STORE.staff)) setStore(STORE.staff, STAFF_SEED);
+      if (!localStorage.getItem(STORE.visitors)) setStore(STORE.visitors, seedVisitors());
+      if (!localStorage.getItem(STORE.tasks)) setStore(STORE.tasks, initialTasks());
+      if (!localStorage.getItem(STORE.logs)) setStore(STORE.logs, []);
+      if (!localStorage.getItem(STORE.broadcasts)) setStore(STORE.broadcasts, []);
+      if (!localStorage.getItem(STORE.moderation)) setStore(STORE.moderation, []);
+      if (!localStorage.getItem(STORE.settings)) setStore(STORE.settings, { theme: "dark", sessionMinutes: 30 });
+    }
+
+    initialize();
+
+    // --------------------------------------------------
+    // SMALL COMPONENTS
+    // --------------------------------------------------
+
+    function Icon({ children }) {
+      return <span className="inline-flex w-5 justify-center text-base">{children}</span>;
+    }
+
+    function Badge({ children, color = "purple" }) {
+      const colors = {
+        purple: "bg-violet-500/15 text-violet-300 border-violet-500/20",
+        green: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+        red: "bg-red-500/10 text-red-300 border-red-500/20",
+        yellow: "bg-amber-500/10 text-amber-300 border-amber-500/20",
+        gray: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20",
+        blue: "bg-blue-500/10 text-blue-300 border-blue-500/20"
+      };
+      return <span className={"inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold border " + colors[color]}>{children}</span>;
+    }
+
+    function StatCard({ label, value, change, icon }) {
+      return (
+        <div className="card p-5 fade">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-zinc-400">{label}</span>
+            <span className="text-xl accent">{icon}</span>
+          </div>
+          <div className="text-3xl font-bold mt-4 tracking-tight">{value}</div>
+          <div className="text-xs text-emerald-400 mt-2">{change}</div>
+        </div>
+      );
+    }
+
+    function Modal({ title, children, onClose, wide = false }) {
+      return (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={"panel rounded-2xl w-full " + (wide ? "max-w-2xl" : "max-w-md") + " p-6 fade max-h-[90vh] overflow-y-auto scrollbar"}>
+            <div className="flex justify-between items-center mb-5">
+              <h3 className="font-bold text-lg">{title}</h3>
+              <button onClick={onClose} className="text-zinc-400 hover:text-white text-xl">×</button>
+            </div>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    function Empty({ text }) {
+      return <div className="text-center py-12 text-zinc-500 text-sm">{text}</div>;
+    }
+
+    // --------------------------------------------------
+    // LOGIN SCREEN
+    // --------------------------------------------------
+
+    function Login({ onLogin }) {
+      const [username, setUsername] = useState("");
+      const [password, setPassword] = useState("");
+      const [show, setShow] = useState(false);
+      const [error, setError] = useState("");
+      const [busy, setBusy] = useState(false);
+      const [lockedUntil, setLockedUntil] = useState(0);
+      const [attempts, setAttempts] = useState(0);
+      const [shake, setShake] = useState(false);
+
+      useEffect(() => {
+        const lock = Number(localStorage.getItem("nl_lock_until") || 0);
+        setLockedUntil(lock);
+      }, []);
+
+      const locked = Date.now() < lockedUntil;
+
+      async function submit(e) {
+        e.preventDefault();
+        if (locked || busy) return;
+
+        setBusy(true);
+        setError("");
+
+        try {
+          const staff = getStore(STORE.staff, STAFF_SEED);
+          const account = staff.find(s => s.username.toLowerCase() === username.trim().toLowerCase());
+
+          if (!account || !account.active) throw new Error("Invalid username or password.");
+
+          const hash = await sha256(password);
+          if (hash !== account.hash) throw new Error("Invalid username or password.");
+
+          localStorage.removeItem("nl_login_attempts");
+          localStorage.removeItem("nl_lock_until");
+          onLogin(account);
+        } catch (err) {
+          const next = attempts + 1;
+          setAttempts(next);
+          setShake(true);
+          setTimeout(() => setShake(false), 400);
+
+          if (next >= 5) {
+            const until = Date.now() + 5 * 60 * 1000;
+            localStorage.setItem("nl_lock_until", String(until));
+            setLockedUntil(until);
+            setError("Too many failed attempts. Try again in five minutes.");
+          } else {
+            setError(err.message || "Login failed.");
+          }
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      return (
+        <div className="min-h-screen flex items-center justify-center px-5 relative overflow-hidden">
+          <div className="absolute w-96 h-96 bg-violet-700/10 blur-[120px] rounded-full -top-20 -left-20"></div>
+          <div className="absolute w-96 h-96 bg-blue-600/10 blur-[120px] rounded-full bottom-0 right-0"></div>
+
+          <div className={"panel w-full max-w-md rounded-3xl p-8 relative " + (shake ? "shake" : "")}>
+            <div className="flex items-center gap-3 mb-10">
+              <div className="w-11 h-11 rounded-xl bg-violet-600 flex items-center justify-center font-black text-xl">N</div>
+              <div>
+                <div className="font-bold tracking-tight">NAMELESS LABS</div>
+                <div className="text-[10px] text-zinc-500 tracking-[.22em]">ADMINISTRATION</div>
+              </div>
+            </div>
+
+            <div className="mb-7">
+              <Badge color="green">SECURE STAFF ACCESS</Badge>
+              <h1 className="text-3xl font-bold mt-4 tracking-tight">Welcome back.</h1>
+              <p className="text-sm text-zinc-400 mt-2">Sign in to your administration workspace.</p>
+            </div>
+
+            <form onSubmit={submit} className="space-y-4">
+              <div>
+                <label className="text-xs text-zinc-400 block mb-2">Username</label>
+                <input className="field" value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter staff username" autoComplete="username" required />
+              </div>
+
+              <div>
+                <label className="text-xs text-zinc-400 block mb-2">Password</label>
+                <div className="relative">
+                  <input className="field pr-16" type={show ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter password" autoComplete="current-password" required />
+                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-3 text-xs text-zinc-400">{show ? "Hide" : "Show"}</button>
+                </div>
+              </div>
+
+              {error && <div className="text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">{error}</div>}
+              {locked && <div className="text-sm text-amber-300">Login temporarily locked. Please wait.</div>}
+
+              <button disabled={busy || locked} className="btn btn-primary w-full py-3 disabled:opacity-40">
+                {busy ? "Authenticating..." : locked ? "Temporarily locked" : "Sign in →"}
+              </button>
+            </form>
+
+            <div className="mt-8 pt-5 border-t border-white/5 text-center text-[11px] text-zinc-500">
+              Nameless Labs · Internal Staff Portal
+              <div className="mt-2">Demo authentication · Browser-local data</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --------------------------------------------------
+    // FORCE PASSWORD CHANGE
+    // --------------------------------------------------
+
+    function ForcePasswordChange({ account, onComplete, onLogout }) {
+      const [oldPassword, setOldPassword] = useState("");
+      const [newPassword, setNewPassword] = useState("");
+      const [confirm, setConfirm] = useState("");
+      const [error, setError] = useState("");
+      const [busy, setBusy] = useState(false);
+
+      async function changePassword(e) {
+        e.preventDefault();
+        setError("");
+
+        if (newPassword.length < 10) {
+          setError("Use at least 10 characters for your new password.");
+          return;
+        }
+        if (newPassword !== confirm) {
+          setError("The new passwords do not match.");
+          return;
+        }
+        if (newPassword === oldPassword) {
+          setError("Choose a password different from your current password.");
+          return;
+        }
+
+        setBusy(true);
+        try {
+          const oldHash = await sha256(oldPassword);
+          if (oldHash !== account.hash) {
+            setError("Your current password is incorrect.");
+            return;
+          }
+
+          const newHash = await sha256(newPassword);
+          const staff = getStore(STORE.staff, STAFF_SEED).map(s =>
+            s.username === account.username
+              ? { ...s, hash: newHash, forceChange: false }
+              : s
+          );
+
+          setStore(STORE.staff, staff);
+          setStore(STORE.logs, [
+            { id: makeId(), action: "Password changed", actor: account.username, target: account.username, time: new Date().toISOString() },
+            ...getStore(STORE.logs, [])
+          ]);
+
+          onComplete({ ...account, hash: newHash, forceChange: false });
+        } catch {
+          setError("Unable to update password.");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      return (
+        <div className="min-h-screen flex items-center justify-center p-5">
+          <div className="panel p-8 rounded-2xl max-w-md w-full">
+            <Badge color="yellow">ACTION REQUIRED</Badge>
+            <h1 className="text-2xl font-bold mt-5">Change your password</h1>
+            <p className="text-sm text-zinc-400 mt-2 mb-6">Your account requires a password update before continuing.</p>
+
+            <form onSubmit={changePassword} className="space-y-4">
+              <input className="field" type="password" placeholder="Current password" value={oldPassword} onChange={e => setOldPassword(e.target.value)} required />
+              <input className="field" type="password" placeholder="New password (10+ characters)" value={newPassword} onChange={e => setNewPassword(e.target.value)} required />
+              <input className="field" type="password" placeholder="Confirm new password" value={confirm} onChange={e => setConfirm(e.target.value)} required />
+              {error && <p className="text-sm text-red-300">{error}</p>}
+              <button disabled={busy} className="btn btn-primary w-full">{busy ? "Updating..." : "Update password"}</button>
+              <button type="button" onClick={onLogout} className="btn btn-secondary w-full">Sign out</button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // --------------------------------------------------
+    // MAIN APPLICATION
+    // --------------------------------------------------
+
+    function App() {
+      const [staff, setStaff] = useState(() => getStore(STORE.staff, STAFF_SEED));
+      const [visitors, setVisitors] = useState(() => getStore(STORE.visitors, seedVisitors()));
+      const [tasks, setTasks] = useState(() => getStore(STORE.tasks, initialTasks()));
+      const [logs, setLogs] = useState(() => getStore(STORE.logs, []));
+      const [broadcasts, setBroadcasts] = useState(() => getStore(STORE.broadcasts, []));
+      const [moderation, setModeration] = useState(() => getStore(STORE.moderation, []));
+      const [settings, setSettings] = useState(() => getStore(STORE.settings, { theme: "dark", sessionMinutes: 30 }));
+
+      const [user, setUser] = useState(null);
+      const [page, setPage] = useState("overview");
+      const [modal, setModal] = useState(null);
+      const [toast, setToast] = useState("");
+      const [search, setSearch] = useState("");
+      const [commandOpen, setCommandOpen] = useState(false);
+      const [mobileNav, setMobileNav] = useState(false);
+
+      const [taskTitle, setTaskTitle] = useState("");
+      const [taskDescription, setTaskDescription] = useState("");
+      const [taskAssignee, setTaskAssignee] = useState("Chethan");
+      const [taskPriority, setTaskPriority] = useState("Medium");
+
+      const [broadcastTitle, setBroadcastTitle] = useState("");
+      const [broadcastMessage, setBroadcastMessage] = useState("");
+      const [staffUsername, setStaffUsername] = useState("");
+      const [staffRole, setStaffRole] = useState("IT_ADMIN");
+      const [staffPassword, setStaffPassword] = useState("");
+
+      const [moderationReason, setModerationReason] = useState("");
+      const [moderationDuration, setModerationDuration] = useState("1h");
+      const [selectedVisitor, setSelectedVisitor] = useState(null);
+
+      const [filter, setFilter] = useState("All");
+
+      const can = (permission) => !!user && (PERMISSIONS[user.role] || []).includes(permission);
+
+      useEffect(() => {
+        document.documentElement.classList.toggle("light", settings.theme === "light");
+      }, [settings.theme]);
+
+      useEffect(() => {
+        if (!user) return;
+        const timeout = Math.max(1, Number(settings.sessionMinutes || 30)) * 60 * 1000;
+        const timer = setTimeout(() => {
+          notify("Session expired. Please sign in again.");
+          setUser(null);
+        }, timeout);
+        return () => clearTimeout(timer);
+      }, [user, settings.sessionMinutes]);
+
+      useEffect(() => {
+        const handler = e => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            setCommandOpen(v => !v);
+          }
+          if (e.key === "Escape") {
+            setModal(null);
+            setCommandOpen(false);
+          }
+        };
+        window.addEventListener("keydown", handler);
+        return () => window.removeEventListener("keydown", handler);
+      }, []);
+
+      useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(""), 3000);
+        return () => clearTimeout(t);
+      }, [toast]);
+
+      function notify(message) {
+        setToast(message);
+      }
+
+      function saveStaff(value) {
+        setStaff(value);
+        setStore(STORE.staff, value);
+      }
+      function saveTasks(value) {
+        setTasks(value);
+        setStore(STORE.tasks, value);
+      }
+      function saveVisitors(value) {
+        setVisitors(value);
+        setStore(STORE.visitors, value);
+      }
+      function saveLogs(value) {
+        setLogs(value);
+        setStore(STORE.logs, value);
+      }
+      function saveBroadcasts(value) {
+        setBroadcasts(value);
+        setStore(STORE.broadcasts, value);
+      }
+      function saveModeration(value) {
+        setModeration(value);
+        setStore(STORE.moderation, value);
+      }
+
+      function audit(action, target = "System") {
+        const entry = {
+          id: makeId(),
+          action,
+          target,
+          actor: user?.username || "System",
+          time: new Date().toISOString()
+        };
+        saveLogs([entry, ...logs].slice(0, 500));
+      }
+
+      function login(account) {
+        setUser(account);
+        setPage("overview");
+        notify("Welcome back, " + account.name);
+      }
+
+      function logout() {
+        setUser(null);
+        setModal(null);
+        setPage("overview");
+      }
+
+      function navigate(id) {
+        if (!can(id)) {
+          notify("You don't have permission to access that section.");
+          return;
+        }
+        setPage(id);
+        setMobileNav(false);
+      }
+
+      const filteredVisitors = useMemo(() => {
+        return visitors.filter(v => {
+          const matchesSearch = (v.name + " " + v.email).toLowerCase().includes(search.toLowerCase());
+          const matchesFilter = filter === "All" || v.status === filter;
+          return matchesSearch && matchesFilter;
+        });
+      }, [visitors, search, filter]);
+
+      function addTask(e) {
+        e.preventDefault();
+        if (!taskTitle.trim()) return;
+
+        const task = {
+          id: makeId(),
+          title: taskTitle.trim(),
+          description: taskDescription.trim(),
+          assignee: taskAssignee,
+          priority: taskPriority,
+          status: "Todo",
+          created: new Date().toISOString()
+        };
+
+        saveTasks([task, ...tasks]);
+        audit("Created task", task.title);
+        setTaskTitle("");
+        setTaskDescription("");
+        setModal(null);
+        notify("Task created.");
+      }
+
+      function updateTaskStatus(id, status) {
+        const updated = tasks.map(t => t.id === id ? { ...t, status } : t);
+        saveTasks(updated);
+        audit("Updated task status", id);
+      }
+
+      function deleteTask(id) {
+        const task = tasks.find(t => t.id === id);
+        saveTasks(tasks.filter(t => t.id !== id));
+        audit("Deleted task", task?.title || id);
+        notify("Task deleted.");
+      }
+
+      function addBroadcast(e) {
+        e.preventDefault();
+        if (!broadcastTitle.trim() || !broadcastMessage.trim()) return;
+
+        const item = {
+          id: makeId(),
+          title: broadcastTitle.trim(),
+          message: broadcastMessage.trim(),
+          author: user.username,
+          created: new Date().toISOString(),
+          active: true
+        };
+
+        saveBroadcasts([item, ...broadcasts]);
+        audit("Published announcement", item.title);
+        setBroadcastTitle("");
+        setBroadcastMessage("");
+        setModal(null);
+        notify("Announcement published.");
+      }
+
+      async function createStaff(e) {
+        e.preventDefault();
+
+        if (user.role !== "FOUNDER") {
+          notify("Only the Founder can create staff accounts.");
+          return;
+        }
+
+        if (staffUsername.trim().length < 3 || staffPassword.length < 10) {
+          notify("Username must be 3+ characters and password 10+ characters.");
+          return;
+        }
+
+        if (staff.some(s => s.username.toLowerCase() === staffUsername.trim().toLowerCase())) {
+          notify("That username already exists.");
+          return;
+        }
+
+        const newStaff = {
+          username: staffUsername.trim(),
+          name: staffUsername.trim(),
+          role: staffRole,
+          hash: await sha256(staffPassword),
+          forceChange: true,
+          active: true
+        };
+
+        saveStaff([...staff, newStaff]);
+        audit("Created staff account", newStaff.username);
+        setStaffUsername("");
+        setStaffPassword("");
+        setModal(null);
+        notify("Staff account created. Password change required at first login.");
+      }
+
+      function changeRole(username, role) {
+        if (user.role !== "FOUNDER") {
+          notify("Only the Founder can change staff roles.");
+          return;
+        }
+
+        const updated = staff.map(s => s.username === username ? { ...s, role } : s);
+        saveStaff(updated);
+        audit("Changed staff role", username + " → " + role);
+        notify("Staff role updated.");
+      }
+
+      function toggleStaff(username) {
+        if (user.role !== "FOUNDER") {
+          notify("Only the Founder can manage staff access.");
+          return;
+        }
+
+        if (username === user.username) {
+          notify("You cannot deactivate your own account.");
+          return;
+        }
+
+        const updated = staff.map(s => s.username === username ? { ...s, active: !s.active } : s);
+        saveStaff(updated);
+        audit("Changed staff account status", username);
+        notify("Staff access updated.");
+      }
+
+      function resetStaffPassword(username) {
+        if (user.role !== "FOUNDER") return;
+
+        const newPassword = prompt("Enter a temporary password (minimum 10 characters):");
+        if (!newPassword) return;
+        if (newPassword.length < 10) {
+          notify("Password must contain at least 10 characters.");
+          return;
+        }
+
+        sha256(newPassword).then(hash => {
+          const updated = staff.map(s => s.username === username
+            ? { ...s, hash, forceChange: true }
+            : s
+          );
+          saveStaff(updated);
+          audit("Reset staff password", username);
+          notify("Password reset. User must change it at next login.");
+        });
+      }
+
+      function moderateVisitor(action) {
+        if (!selectedVisitor) return;
+
+        const durationMap = {
+          "10m": 10 * 60 * 1000,
+          "1h": 60 * 60 * 1000,
+          "24h": 24 * 60 * 60 * 1000,
+          "permanent": 0
+        };
+
+        const durationMs = durationMap[moderationDuration];
+        const until = durationMs === 0 ? null : new Date(Date.now() + durationMs).toISOString();
+
+        const entry = {
+          id: makeId(),
+          visitorId: selectedVisitor.id,
+          visitorName: selectedVisitor.name,
+          action,
+          reason: moderationReason.trim() || "No reason provided",
+          duration: moderationDuration,
+          until,
+          actor: user.username,
+          created: new Date().toISOString()
+        };
+
+        const status = action === "Ban" ? "Banned" : action === "Mute" ? "Muted" : "Active";
+        saveVisitors(visitors.map(v => v.id === selectedVisitor.id ? { ...v, status } : v));
+        saveModeration([entry, ...moderation]);
+        audit(action + " visitor", selectedVisitor.name);
+        setSelectedVisitor(null);
+        setModerationReason("");
+        setModal(null);
+        notify("Moderation action recorded.");
+      }
+
+      function unrestrictVisitor(visitor) {
+        saveVisitors(visitors.map(v => v.id === visitor.id ? { ...v, status: "Active" } : v));
+        audit("Restored visitor access", visitor.name);
+        notify("Visitor access restored.");
+      }
+
+      function exportData() {
+        const data = {
+          exportedAt: new Date().toISOString(),
+          staff, visitors, tasks, logs, broadcasts, moderation, settings
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nameless-labs-admin-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        audit("Exported local data");
+        notify("Export prepared.");
+      }
+
+      function clearDemoData() {
+        if (user.role !== "FOUNDER") return;
+        if (!confirm("Reset demo visitors, tasks, logs, broadcasts and moderation records? Staff accounts will be preserved.")) return;
+
+        const newVisitors = seedVisitors();
+        const newTasks = initialTasks();
+        saveVisitors(newVisitors);
+        saveTasks(newTasks);
+        saveLogs([]);
+        saveBroadcasts([]);
+        saveModeration([]);
+        notify("Demo data reset.");
+      }
+
+      // Login and mandatory password-change gate
+      if (!user) return <Login onLogin={login} />;
+
+      const currentAccount = staff.find(s => s.username === user.username) || user;
+      if (currentAccount.forceChange) {
+        return <ForcePasswordChange account={currentAccount} onComplete={setUser} onLogout={logout} />;
+      }
+
+      // --------------------------------------------------
+      // PAGE CONTENT
+      // --------------------------------------------------
+
+      function Overview() {
+        const active = visitors.filter(v => v.status === "Active").length;
+        const restricted = visitors.filter(v => v.status !== "Active").length;
+        const openTasks = tasks.filter(t => t.status !== "Done").length;
+
+        return (
+          <div className="space-y-6 fade">
+            <div className="flex flex-wrap justify-between gap-4 items-end">
+              <div>
+                <div className="text-xs text-zinc-500 tracking-widest uppercase">Command center / Overview</div>
+                <h1 className="text-3xl font-bold mt-2">Good morning, {user.name}.</h1>
+                <p className="text-sm text-zinc-400 mt-2">Here's what's happening across Nameless Labs.</p>
+              </div>
+              <Badge color="green"><span className="inline-block w-1.5 h-1.5 bg-emerald-400 rounded-full mr-2 pulse-dot"></span>Systems operational</Badge>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <StatCard label="Demo visitors" value={visitors.length} change="Local sample dataset" icon="♙" />
+              <StatCard label="Active visitors" value={active} change="Currently marked active" icon="◉" />
+              <StatCard label="Open tasks" value={openTasks} change="Across all staff" icon="▤" />
+              <StatCard label="Restricted accounts" value={restricted} change="Demo moderation status" icon="⌁" />
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+              <div className="card p-5 xl:col-span-2">
+                <div className="flex justify-between items-center mb-5">
+                  <div>
+                    <h3 className="font-semibold">Workspace activity</h3>
+                    <p className="text-xs text-zinc-500 mt-1">Recent administration events</p>
+                  </div>
+                  <button onClick={() => navigate("audit")} className="text-xs accent">View logs →</button>
+                </div>
+                {logs.length === 0 ? <Empty text="No activity recorded yet." /> : (
+                  <div className="space-y-4">
+                    {logs.slice(0, 6).map(log => (
+                      <div key={log.id} className="flex gap-3 items-start border-b border-white/5 pb-3 last:border-0">
+                        <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center accent">↗</div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium">{log.action}</div>
+                          <div className="text-xs text-zinc-500 mt-1">{log.actor} · {log.target}</div>
+                        </div>
+                        <span className="text-[10px] text-zinc-500">{new Date(log.time).toLocaleString()}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="card p-5">
+                <h3 className="font-semibold">Staff online</h3>
+                <p className="text-xs text-zinc-500 mt-1 mb-5">Registered staff accounts</p>
+                <div className="space-y-4">
+                  {staff.map(s => (
+                    <div className="flex items-center gap-3" key={s.username}>
+                      <div className="w-9 h-9 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center font-bold">{s.name[0]}</div>
+                      <div className="flex-1">
+                        <div className="text-sm font-medium">{s.name}</div>
+                        <div className="text-[10px] text-zinc-500">{s.role}</div>
+                      </div>
+                      <Badge color={s.active ? "green" : "red"}>{s.active ? "Active" : "Disabled"}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="card p-5">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-semibold">Latest announcements</h3>
+                {can("broadcasts") && <button className="text-xs accent" onClick={() => navigate("broadcasts")}>Manage →</button>}
+              </div>
+              {broadcasts.length === 0 ? <Empty text="No announcements published." /> :
+                <div className="space-y-3">
+                  {broadcasts.slice(0, 3).map(b => (
+                    <div key={b.id} className="p-4 rounded-xl bg-white/[.025] border border-white/5">
+                      <div className="font-medium text-sm">{b.title}</div>
+                      <p className="text-xs text-zinc-400 mt-2">{b.message}</p>
+                      <p className="text-[10px] text-zinc-600 mt-3">{b.author} · {new Date(b.created).toLocaleString()}</p>
+                    </div>
+                  ))}
+                </div>
+              }
+            </div>
+          </div>
+        );
+      }
+
+      function StaffPage() {
+        return (
+          <div className="space-y-6 fade">
+            <div className="flex justify-between items-end flex-wrap gap-3">
+              <div>
+                <div className="text-xs text-zinc-500 uppercase tracking-widest">Administration / Access</div>
+                <h1 className="text-3xl font-bold mt-2">Staff & Access</h1>
+                <p className="text-sm text-zinc-400 mt-2">Manage internal team accounts and permissions.</p>
+              </div>
+              {user.role === "FOUNDER" &&
+                <button className="btn btn-primary" onClick={() => setModal("createStaff")}>＋ Add staff</button>
+              }
+            </div>
+
+            <div className="card overflow-hidden">
+              <div className="p-5 border-b border-white/5 flex justify-between">
+                <span className="font-semibold">Staff directory</span>
+                <Badge>{staff.length} accounts</Badge>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[650px]">
+                  <thead className="text-zinc-500 text-xs bg-white/[.02]">
+                    <tr>
+                      <th className="text-left p-4">STAFF MEMBER</th>
+                      <th className="text-left p-4">ROLE</th>
+                      <th className="text-left p-4">STATUS</th>
+                      <th className="text-left p-4">PASSWORD</th>
+                      <th className="text-right p-4">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {staff.map(s => (
+                      <tr key={s.username} className="border-t border-white/5">
+                        <td className="p-4">
+                          <div className="font-medium">{s.name}</div>
+                          <div className="text-xs text-zinc-500">@{s.username}</div>
+                        </td>
+                        <td className="p-4">
+                          {user.role === "FOUNDER" && s.username !== user.username ? (
+                            <select className="field text-xs max-w-36" value={s.role} onChange={e => changeRole(s.username, e.target.value)}>
+                              <option value="FOUNDER">FOUNDER</option>
+                              <option value="CEO">CEO</option>
+                              <option value="IT_ADMIN">IT_ADMIN</option>
+                            </select>
+                          ) : <Badge color="purple">{s.role}</Badge>}
+                        </td>
+                        <td className="p-4"><Badge color={s.active ? "green" : "red"}>{s.active ? "Active" : "Disabled"}</Badge></td>
+                        <td className="p-4">{s.forceChange ? <Badge color="yellow">Change required</Badge> : <Badge color="green">Set</Badge>}</td>
+                        <td className="p-4 text-right">
+                          {user.role === "FOUNDER" && s.username !== user.username && (
+                            <div className="flex gap-2 justify-end">
+                              <button className="btn btn-secondary text-xs" onClick={() => resetStaffPassword(s.username)}>Reset password</button>
+                              <button className="btn btn-danger text-xs" onClick={() => toggleStaff(s.username)}>{s.active ? "Disable" : "Enable"}</button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="card p-5">
+              <h3 className="font-semibold mb-3">Role hierarchy</h3>
+              <div className="grid md:grid-cols-3 gap-3">
+                <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20">
+                  <Badge>FOUNDER</Badge>
+                  <p className="text-sm mt-3 font-semibold">Full control</p>
+                  <p className="text-xs text-zinc-400 mt-1">All sections, staff roles, account access and system settings.</p>
+                </div>
+                <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                  <Badge color="blue">CEO</Badge>
+                  <p className="text-sm mt-3 font-semibold">Operations access</p>
+                  <p className="text-xs text-zinc-400 mt-1">Overview, staff directory, tasks, moderation, audit and announcements.</p>
+                </div>
+                <div className="p-4 rounded-xl bg-white/[.03] border border-white/10">
+                  <Badge color="gray">IT_ADMIN</Badge>
+                  <p className="text-sm mt-3 font-semibold">Technical operations</p>
+                  <p className="text-xs text-zinc-400 mt-1">Overview, tasks, moderation and audit records.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function TasksPage() {
+        const columns = ["Todo","In Progress","Done"];
+
+        return (
+          <div className="space-y-6 fade">
+            <div className="flex justify-between items-end flex-wrap gap-3">
+              <div>
+                <div className="text-xs text-zinc-500 uppercase tracking-widest">Workspace / Operations</div>
+                <h1 className="text-3xl font-bold mt-2">Task Center</h1>
+                <p className="text-sm text-zinc-400 mt-2">Coordinate internal work across your team.</p>
+              </div>
+              <button className="btn btn-primary" onClick={() => setModal("createTask")}>＋ Create task</button>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-4">
+              {columns.map(column => (
+                <div className="card p-4 min-h-64" key={column}>
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="font-semibold text-sm">{column}</h3>
+                    <Badge color={column === "Done" ? "green" : column === "In Progress" ? "blue" : "gray"}>{tasks.filter(t => t.status === column).length}</Badge>
+                  </div>
+                  <div className="space-y-3">
+                    {tasks.filter(t => t.status === column).map(task => (
+                      <div key={task.id} className="p-4 rounded-xl bg-white/[.035] border border-white/5">
+                        <div className="flex justify-between gap-2">
+                          <div className="font-medium text-sm">{task.title}</div>
+                          <Badge color={task.priority === "High" ? "red" : task.priority === "Medium" ? "yellow" : "gray"}>{task.priority}</Badge>
+                        </div>
+                        <p className="text-xs text-zinc-500 mt-2">{task.description || "No description."}</p>
+                        <div className="text-[11px] text-zinc-400 mt-4">Assigned to {task.assignee}</div>
+                        <div className="flex gap-2 mt-3 flex-wrap">
+                          <select className="field text-xs py-2" value={task.status} onChange={e => updateTaskStatus(task.id, e.target.value)}>
+                            {columns.map(c => <option key={c}>{c}</option>)}
+                          </select>
+                          <button className="btn btn-danger text-xs py-2" onClick={() => deleteTask(task.id)}>Delete</button>
+                        </div>
+                      </div>
+                    ))}
+                    {tasks.filter(t => t.status === column).length === 0 && <div className="text-xs text-zinc-600 py-8 text-center">No tasks here.</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      function ModerationPage() {
+        return (
+          <div className="space-y-6 fade">
+            <div>
+              <div className="text-xs text-zinc-500 uppercase tracking-widest">Trust & Safety</div>
+              <h1 className="text-3xl font-bold mt-2">Moderation</h1>
+              <p className="text-sm text-zinc-400 mt-2">Review demo visitors and apply account restrictions.</p>
+            </div>
+
+            <div className="card overflow-hidden">
+              <div className="p-4 border-b border-white/5 flex flex-wrap gap-3 justify-between">
+                <input className="field max-w-xs" placeholder="Search visitors..." value={search} onChange={e => setSearch(e.target.value)} />
+                <select className="field max-w-40" value={filter} onChange={e => setFilter(e.target.value)}>
+                  <option>All</option>
+                  <option>Active</option>
+                  <option>Flagged</option>
+                  <option>Restricted</option>
+                  <option>Muted</option>
+                  <option>Banned</option>
+                </select>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[700px]">
+                  <thead className="text-xs text-zinc-500 bg-white/[.02]">
+                    <tr>
+                      <th className="text-left p-4">VISITOR</th>
+                      <th className="text-left p-4">PLAN</th>
+                      <th className="text-left p-4">ACTIVITY</th>
+                      <th className="text-left p-4">STATUS</th>
+                      <th className="text-right p-4">ACTION</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredVisitors.map(v => (
+                      <tr key={v.id} className="border-t border-white/5">
+                        <td className="p-4">
+                          <div className="font-medium">{v.name}</div>
+                          <div className="text-xs text-zinc-500">{v.email}</div>
+                        </td>
+                        <td className="p-4">{v.plan}</td>
+                        <td className="p-4">{v.activity} events</td>
+                        <td className="p-4">
+                          <Badge color={v.status === "Active" ? "green" : v.status === "Banned" ? "red" : "yellow"}>{v.status}</Badge>
+                        </td>
+                        <td className="p-4 text-right">
+                          {v.status === "Banned" || v.status === "Muted" || v.status === "Restricted" ? (
+                            <button className="btn btn-secondary text-xs" onClick={() => unrestrictVisitor(v)}>Restore</button>
+                          ) : (
+                            <button className="btn btn-secondary text-xs" onClick={() => { setSelectedVisitor(v); setModal("moderate"); }}>Manage</button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filteredVisitors.length === 0 && <Empty text="No visitors match your search." />}
+              </div>
+            </div>
+
+            <div className="card p-5">
+              <h3 className="font-semibold mb-4">Recent moderation actions</h3>
+              {moderation.length === 0 ? <Empty text="No moderation actions recorded." /> : (
+                <div className="space-y-3">
+                  {moderation.slice(0, 8).map(m => (
+                    <div key={m.id} className="flex flex-wrap justify-between gap-2 border-b border-white/5 pb-3">
+                      <div>
+                        <div className="text-sm font-medium">{m.action} · {m.visitorName}</div>
+                        <div className="text-xs text-zinc-500 mt-1">{m.reason} · by {m.actor}</div>
+                      </div>
+                      <span className="text-xs text-zinc-500">{new Date(m.created).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      function BroadcastPage() {
+        return (
+          <div className="space-y-6 fade">
+            <div className="flex justify-between items-end flex-wrap gap-3">
+              <div>
+                <div className="text-xs text-zinc-500 uppercase tracking-widest">Communications</div>
+                <h1 className="text-3xl font-bold mt-2">Announcements</h1>
+                <p className="text-sm text-zinc-400 mt-2">Publish internal demo announcements.</p>
+              </div>
+              <button className="btn btn-primary" onClick={() => setModal("createBroadcast")}>＋ New announcement</button>
+            </div>
+
+            {broadcasts.length === 0 ? <div className="card"><Empty text="No announcements yet. Create your first announcement." /></div> :
+              <div className="space-y-3">
+                {broadcasts.map(b => (
+                  <div key={b.id} className="card p-5">
+                    <div className="flex justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold">{b.title}</h3>
+                        <p className="text-sm text-zinc-400 mt-2 whitespace-pre-wrap">{b.message}</p>
+                        <div className="text-xs text-zinc-600 mt-4">Published by {b.author} · {new Date(b.created).toLocaleString()}</div>
+                      </div>
+                      <button className="btn btn-danger h-fit text-xs" onClick={() => {
+                        saveBroadcasts(broadcasts.filter(x => x.id !== b.id));
+                        audit("Deleted announcement", b.title);
+                        notify("Announcement deleted.");
+                      }}>Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            }
+          </div>
+        );
+      }
+
+      function AuditPage() {
+        return (
+          <div className="space-y-6 fade">
+            <div className="flex justify-between items-end flex-wrap gap-3">
+              <div>
+                <div className="text-xs text-zinc-500 uppercase tracking-widest">Security / Activity</div>
+                <h1 className="text-3xl font-bold mt-2">Audit Logs</h1>
+                <p className="text-sm text-zinc-400 mt-2">Local record of administrative actions.</p>
+              </div>
+              <Badge color="green">{logs.length} records</Badge>
+            </div>
+
+            <div className="card overflow-hidden">
+              {logs.length === 0 ? <Empty text="No audit events have been recorded." /> :
+                <div className="divide-y divide-white/5">
+                  {logs.map(log => (
+                    <div key={log.id} className="p-4 flex gap-4 items-start">
+                      <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center accent">↗</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium">{log.action}</div>
+                        <div className="text-xs text-zinc-500 mt-1">Actor: {log.actor} · Target: {log.target}</div>
+                      </div>
+                      <span className="text-[10px] text-zinc-500 whitespace-nowrap">{new Date(log.time).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              }
+            </div>
+          </div>
+        );
+      }
+
+      function SettingsPage() {
+        return (
+          <div className="space-y-6 fade">
+            <div>
+              <div className="text-xs text-zinc-500 uppercase tracking-widest">Workspace / Configuration</div>
+              <h1 className="text-3xl font-bold mt-2">Settings</h1>
+              <p className="text-sm text-zinc-400 mt-2">Manage local console preferences.</p>
+            </div>
+
+            <div className="card p-5 space-y-5">
+              <div>
+                <h3 className="font-semibold">Appearance</h3>
+                <p className="text-xs text-zinc-500 mt-1">Choose your console theme.</p>
+                <div className="flex gap-3 mt-4">
+                  <button onClick={() => {
+                    const next = { ...settings, theme: "dark" };
+                    setSettings(next); setStore(STORE.settings, next);
+                  }} className={"btn " + (settings.theme === "dark" ? "btn-primary" : "btn-secondary")}>Dark / Obsidian</button>
+                  <button onClick={() => {
+                    const next = { ...settings, theme: "light" };
+                    setSettings(next); setStore(STORE.settings, next);
+                  }} className={"btn " + (settings.theme === "light" ? "btn-primary" : "btn-secondary")}>Light / Paper</button>
+                </div>
+              </div>
+
+              <div className="border-t border-white/5 pt-5">
+                <h3 className="font-semibold">Session timeout</h3>
+                <p className="text-xs text-zinc-500 mt-1">Automatic sign-out after inactivity. Demo timeout is based on the login session.</p>
+                <select className="field max-w-xs mt-4" value={settings.sessionMinutes} onChange={e => {
+                  const next = { ...settings, sessionMinutes: Number(e.target.value) };
+                  setSettings(next); setStore(STORE.settings, next);
+                  notify("Session timeout updated.");
+                }}>
+                  <option value="5">5 minutes</option>
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">60 minutes</option>
+                  <option value="120">120 minutes</option>
+                </select>
+              </div>
+            </div>
+
+            {user.role === "FOUNDER" && (
+              <div className="card p-5">
+                <h3 className="font-semibold">Data management</h3>
+                <p className="text-xs text-zinc-500 mt-1">Export or reset this browser's demo data.</p>
+                <div className="flex gap-3 mt-4 flex-wrap">
+                  <button className="btn btn-secondary" onClick={exportData}>↓ Export JSON</button>
+                  <button className="btn btn-danger" onClick={clearDemoData}>Reset demo data</button>
+                </div>
+              </div>
+            )}
+
+            <div className="card p-5">
+              <h3 className="font-semibold">About this console</h3>
+              <div className="text-sm text-zinc-400 mt-3 space-y-2">
+                <p>Nameless Labs Administration Console</p>
+                <p>Version 1.0 · Local demo build</p>
+                <p>Frontend: React 18 · Tailwind CSS</p>
+                <p>Storage: Browser localStorage</p>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // --------------------------------------------------
+      // MODALS
+      // --------------------------------------------------
+
+      function renderModal() {
+        if (modal === "createTask") {
+          return (
+            <Modal title="Create task" onClose={() => setModal(null)}>
+              <form onSubmit={addTask} className="space-y-4">
+                <div>
+                  <label className="text-xs text-zinc-400">Task title</label>
+                  <input className="field mt-2" value={taskTitle} onChange={e => setTaskTitle(e.target.value)} required placeholder="What needs to be done?" />
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Description</label>
+                  <textarea className="field mt-2 min-h-24" value={taskDescription} onChange={e => setTaskDescription(e.target.value)} placeholder="Add details..." />
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Assignee</label>
+                  <select className="field mt-2" value={taskAssignee} onChange={e => setTaskAssignee(e.target.value)}>
+                    {staff.filter(s => s.active).map(s => <option key={s.username} value={s.username}>{s.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Priority</label>
+                  <select className="field mt-2" value={taskPriority} onChange={e => setTaskPriority(e.target.value)}>
+                    <option>Low</option><option>Medium</option><option>High</option>
+                  </select>
+                </div>
+                <button className="btn btn-primary w-full">Create task</button>
+              </form>
+            </Modal>
+          );
+        }
+
+        if (modal === "createStaff") {
+          return (
+            <Modal title="Create staff account" onClose={() => setModal(null)}>
+              <form onSubmit={createStaff} className="space-y-4">
+                <div>
+                  <label className="text-xs text-zinc-400">Username</label>
+                  <input className="field mt-2" value={staffUsername} onChange={e => setStaffUsername(e.target.value)} placeholder="e.g. NewStaff" required />
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Initial password</label>
+                  <input className="field mt-2" type="password" value={staffPassword} onChange={e => setStaffPassword(e.target.value)} placeholder="At least 10 characters" required />
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Role</label>
+                  <select className="field mt-2" value={staffRole} onChange={e => setStaffRole(e.target.value)}>
+                    <option value="CEO">CEO</option>
+                    <option value="IT_ADMIN">IT_ADMIN</option>
+                  </select>
+                </div>
+                <p className="text-xs text-amber-300">The new staff member must change this password at their first login.</p>
+                <button className="btn btn-primary w-full">Create account</button>
+              </form>
+            </Modal>
+          );
+        }
+
+        if (modal === "createBroadcast") {
+          return (
+            <Modal title="Publish announcement" onClose={() => setModal(null)}>
+              <form onSubmit={addBroadcast} className="space-y-4">
+                <div>
+                  <label className="text-xs text-zinc-400">Title</label>
+                  <input className="field mt-2" value={broadcastTitle} onChange={e => setBroadcastTitle(e.target.value)} placeholder="Announcement title" required />
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Message</label>
+                  <textarea className="field mt-2 min-h-32" value={broadcastMessage} onChange={e => setBroadcastMessage(e.target.value)} placeholder="Write your announcement..." required />
+                </div>
+                <button className="btn btn-primary w-full">Publish announcement</button>
+              </form>
+            </Modal>
+          );
+        }
+
+        if (modal === "moderate" && selectedVisitor) {
+          return (
+            <Modal title={"Manage " + selectedVisitor.name} onClose={() => setModal(null)}>
+              <div className="space-y-4">
+                <div className="p-3 rounded-xl bg-white/[.03]">
+                  <div className="font-medium">{selectedVisitor.name}</div>
+                  <div className="text-xs text-zinc-500 mt-1">{selectedVisitor.email}</div>
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Reason</label>
+                  <textarea className="field mt-2" value={moderationReason} onChange={e => setModerationReason(e.target.value)} placeholder="Reason for moderation..." />
+                </div>
+                <div>
+                  <label className="text-xs text-zinc-400">Duration</label>
+                  <select className="field mt-2" value={moderationDuration} onChange={e => setModerationDuration(e.target.value)}>
+                    <option value="10m">10 minutes</option>
+                    <option value="1h">1 hour</option>
+                    <option value="24h">24 hours</option>
+                    <option value="permanent">Permanent</option>
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button className="btn btn-secondary" onClick={() => moderateVisitor("Mute")}>Mute</button>
+                  <button className="btn btn-danger" onClick={() => moderateVisitor("Ban")}>Ban account</button>
+                </div>
+              </div>
+            </Modal>
+          );
+        }
+
+        return null;
+      }
+
+      // --------------------------------------------------
+      // APP SHELL
+      // --------------------------------------------------
+
+      const pageComponents = {
+        overview: <Overview />,
+        staff: <StaffPage />,
+        tasks: <TasksPage />,
+        moderation: <ModerationPage />,
+        broadcasts: <BroadcastPage />,
+        audit: <AuditPage />,
+        settings: <SettingsPage />
+      };
+
+      return (
+        <div className="min-h-screen flex">
+          {mobileNav && <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMobileNav(false)} />}
+
+          <aside className={
+            "fixed lg:sticky top-0 z-40 h-screen w-64 panel border-r border-white/5 flex flex-col transition-transform " +
+            (mobileNav ? "translate-x-0" : "-translate-x-full lg:translate-x-0")
+          }>
+            <div className="h-20 px-6 flex items-center gap-3 border-b border-white/5">
+              <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center font-black">N</div>
+              <div>
+                <div className="font-bold text-sm tracking-tight">NAMELESS LABS</div>
+                <div className="text-[9px] text-zinc-500 tracking-[.2em]">ADMIN CONSOLE</div>
+              </div>
+            </div>
+
+            <div className="px-4 pt-6 pb-2 text-[10px] text-zinc-600 font-bold tracking-[.2em]">WORKSPACE</div>
+
+            <nav className="px-3 space-y-1 flex-1 overflow-y-auto scrollbar">
+              {NAV.filter(item => can(item.id)).map(item => (
+                <button key={item.id} onClick={() => navigate(item.id)}
+                  className={"w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-left transition " + (page === item.id ? "nav-active" : "text-zinc-400 hover:bg-white/[.04] hover:text-white")}>
+                  <Icon>{item.icon}</Icon>
+                  {item.label}
+                  {item.id === "tasks" && tasks.some(t => t.status !== "Done") && (
+                    <span className="ml-auto text-[10px] bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded-full">{tasks.filter(t => t.status !== "Done").length}</span>
+                  )}
+                </button>
+              ))}
+            </nav>
+
+            <div className="p-4 border-t border-white/5">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[.035]">
+                <div className="w-9 h-9 rounded-full bg-violet-500/20 text-violet-300 flex items-center justify-center font-bold">{user.name[0]}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold truncate">{user.name}</div>
+                  <div className="text-[10px] text-zinc-500">{user.role}</div>
+                </div>
+                <button onClick={logout} title="Sign out" className="text-zinc-500 hover:text-red-300">↗</button>
+              </div>
+              <div className="text-[10px] text-zinc-600 text-center mt-3">Nameless Labs · V1.0</div>
+            </div>
+          </aside>
+
+          <main className="flex-1 min-w-0">
+            <header className="h-16 border-b border-white/5 flex items-center justify-between px-5 lg:px-8 glass sticky top-0 z-20">
+              <div className="flex items-center gap-3">
+                <button onClick={() => setMobileNav(true)} className="lg:hidden text-zinc-400 text-xl">☰</button>
+                <div className="text-sm text-zinc-500 hidden sm:block">Nameless Labs <span className="mx-2">/</span> <span className="text-white">{NAV.find(n => n.id === page)?.label || "Overview"}</span></div>
+                <div className="text-sm text-white sm:hidden font-semibold">Nameless Labs</div>
+              </div>
+              <div className="flex items-center gap-3">
+                <button onClick={() => setCommandOpen(true)} className="btn btn-secondary text-xs hidden sm:block">⌘ K <span className="text-zinc-500 ml-2">Search</span></button>
+                <button onClick={() => setPage("settings")} className="w-9 h-9 rounded-xl bg-white/[.04] border border-white/5 text-zinc-400">⚙</button>
+                <div className="w-8 h-8 rounded-full bg-violet-500/20 text-violet-300 flex items-center justify-center text-xs font-bold">{user.name[0]}</div>
+              </div>
+            </header>
+
+            <div className="p-5 lg:p-8 max-w-[1500px] mx-auto">
+              {pageComponents[page] || <Overview />}
+            </div>
+          </main>
+
+          {renderModal()}
+
+          {commandOpen && (
+            <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex justify-center items-start pt-[15vh] px-4" onClick={() => setCommandOpen(false)}>
+              <div className="panel rounded-2xl w-full max-w-lg p-3 fade" onClick={e => e.stopPropagation()}>
+                <div className="text-xs text-zinc-500 px-3 py-2">QUICK NAVIGATION</div>
+                {NAV.filter(item => can(item.id)).map(item => (
+                  <button key={item.id} onClick={() => { navigate(item.id); setCommandOpen(false); }}
+                    className="w-full text-left p-3 rounded-xl hover:bg-white/[.06] flex items-center gap-3 text-sm">
+                    <span className="accent">{item.icon}</span>{item.label}
+                    <span className="ml-auto text-zinc-600 text-xs">↵</span>
+                  </button>
+                ))}
+                <div className="border-t border-white/5 mt-2 pt-3 px-3 text-[10px] text-zinc-600">Press ESC to close</div>
+              </div>
+            </div>
+          )}
+
+          {toast && (
+            <div className="fixed bottom-5 right-5 z-[80] panel px-5 py-3 rounded-xl shadow-2xl text-sm fade">
+              <span className="text-violet-300 mr-2">●</span>{toast}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
