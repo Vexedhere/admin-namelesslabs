@@ -2,7 +2,7 @@
 :root{color-scheme:dark;--bg:#07070a;--panel:rgba(16,16,21,.76);--line:rgba(255,255,255,.09);--muted:#858590;--text:#f4f4f6;--violet:#a78bfa}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
 .login-shell{position:relative;min-height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(400px,.95fr);align-items:center;padding:clamp(28px,6vw,92px);isolation:isolate;background:radial-gradient(ellipse at 20% 5%,rgba(74,50,145,.2),transparent 42%),linear-gradient(130deg,#08080b,#09090e 56%,#07070a)}
-.lightfall{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.92}
+.lightfall{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.92}
 .login-copy{max-width:620px;position:relative;z-index:1;animation:copyIn .9s cubic-bezier(.2,.8,.2,1) both}
 .brandline{display:flex;align-items:center;gap:13px;margin-bottom:clamp(70px,12vh,130px)}
 .brand-mark{height:42px;width:42px;border-radius:14px;display:grid;place-items:center;border:1px solid rgba(190,170,255,.28);background:linear-gradient(145deg,rgba(167,139,250,.22),rgba(255,255,255,.035));font:700 18px 'Space Grotesk';box-shadow:0 0 38px rgba(124,86,255,.14)}
