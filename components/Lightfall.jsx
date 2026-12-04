@@ -593,7 +593,9 @@ const Lightfall = ({
       const holding = s.holdToWarp && pointer.held && pointer.inside && !reduce;
       state.warp += ((holding ? 1 : 0) - state.warp) * (1 - Math.exp(-dt * (holding ? 2.2 : 1.6)));
       const rush = WARP_SPEED * Math.pow(1 - state.intro, 2) + 6 * state.warp;
-      const running = !s.paused && !reduce;
+      // Keep the ambient scene moving even when the OS requests reduced motion;
+      // reduced motion still disables the intro rush and pointer warp above.
+      const running = !s.paused;
       if (running) state.travel += dt * 0.1 * s.speed * (1 + rush);
 
       const ratio = canvas.width / Math.max(1, container.clientWidth);
