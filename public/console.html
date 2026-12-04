@@ -21,6 +21,17 @@
 .bar{height:5px;border-radius:20px;background:#27272a;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);transition:width .4s}
 @media(max-width:850px){.sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;transform:translateX(-105%);transition:.25s}.sidebar.open{transform:translateX(0)}.mainpad{padding:18px!important}.hide-mobile{display:none}.mobiletop{display:inline-flex!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Responsive command center refinements */
+html,body,#root{min-height:100%;width:100%;}body{overflow-x:hidden}
+.sidebar{height:100dvh;position:sticky;top:0;overflow-y:auto;overscroll-behavior:contain}
+.mainpad{min-width:0;max-width:100%;overflow-x:hidden}
+.mainpad>header{position:sticky;top:0;z-index:10;padding:12px 0;background:linear-gradient(180deg,rgba(9,9,11,.97),rgba(9,9,11,.78));backdrop-filter:blur(18px)}
+.panel{box-shadow:0 16px 50px rgba(0,0,0,.12)}
+#root>div>main>header h1{letter-spacing:-.04em}
+@media(max-width:850px){.sidebar{position:fixed;height:100dvh;width:min(84vw,300px);max-width:300px;overflow-y:auto}.mainpad{padding:16px!important}.mainpad>header{align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:22px}.mainpad>header>div:last-child{margin-left:auto}.mainpad>header h1{font-size:22px}.panel{border-radius:14px}}
+@media(max-width:560px){.mainpad{padding:13px!important}.mainpad>header{position:relative}.mainpad>header>div:first-child{min-width:0}.mainpad>header>div:last-child{width:100%;justify-content:flex-end}.mainpad>header .avatar{flex:0 0 auto}.mainpad .panel{padding:14px}.mainpad h2{font-size:19px}.mainpad table{min-width:680px}.mainpad .tag{white-space:normal}.mainpad .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)}.mainpad .grid.grid-cols-2 button,.mainpad .grid.grid-cols-2 select{width:100%}}
+@media(prefers-reduced-motion:no-preference){.panel{transition:border-color .22s,transform .22s,background .22s}.panel:hover{border-color:rgba(167,139,250,.16)}}
 </style></head>
 <body><div id="root"></div>
 <script type="text/babel">
@@ -57,7 +68,7 @@ function App(){
   catch(e){setError(e.message);if(/session expired|session required|disabled/i.test(e.message))logout(false);}
   finally{setLoading(false);}
  };
- useEffect(()=>{if(token)refresh();},[]);
+ useEffect(()=>{if(token)refresh();},[token]);
  const login=async e=>{e.preventDefault();setLoading(true);setError("");try{const out=await call({action:"login",username:loginUser.trim(),password:loginPass});sessionStorage.setItem("nl_admin_token",out.token);sessionStorage.setItem("nl_admin_user",out.username);sessionStorage.setItem("nl_admin_role",out.role);setToken(out.token);setUsername(out.username);setRole(out.role);setLoginPass("");notify("Secure admin session started");}catch(e){setError(e.message);}finally{setLoading(false);}};
  const logout=async(send=true)=>{try{if(send&&token)await call({action:"logout"});}catch(e){}sessionStorage.removeItem("nl_admin_token");sessionStorage.removeItem("nl_admin_user");sessionStorage.removeItem("nl_admin_role");localStorage.removeItem("nl_admin_token");localStorage.removeItem("nl_admin_user");localStorage.removeItem("nl_admin_role");if(window.top&&window.top!==window)window.top.location.replace("/");setToken("");setUsername("");setRole("");setData({users:[],visitors:[],payments:[],announcements:[],audits:[],staff:[]});};
  const action=async(payload,success)=>{try{await call(payload);notify(success||"Action completed");setSelected(null);setDetail(null);setReason("");await refresh();}catch(e){setError(e.message);}};
