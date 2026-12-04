@@ -1,6 +1,6 @@
 const { app, BrowserWindow, shell, session } = require("electron");
 
-const APP_URL = "https://admin.namelesslabs.in.net";
+const APP_URL = "https://admin.namlesslabs.in.net";
 const APP_ORIGIN = new URL(APP_URL).origin;
 const APP_HOST = new URL(APP_URL).hostname;
 
@@ -65,7 +65,11 @@ function createWindow() {
     }
   });
 
-  mainWindow.loadURL(APP_URL);
+  mainWindow.loadURL(APP_URL).catch((error) => {
+    console.error("Failed to load Nameless Labs Admin:", error);
+    mainWindow?.show();
+  });
+
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
